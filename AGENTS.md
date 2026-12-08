@@ -58,7 +58,7 @@ Kontrakty a `docs/plan/API.md` mění jen balíček foundation; pozdější změ
 ## Referenční moduly
 
 - `src/game/contract.ts`: podoba kontraktu – typy s dokumentací chování, žádná implementace.
-- `src/game/placeholder.ts`: nejmenší hra podle kontraktu, vlastní `<canvas>`, ostré vykreslení podle `pixelRatio`.
+- `src/demo/index.ts`: nejmenší hra podle kontraktu, vlastní `<canvas>`, ostré vykreslení podle `pixelRatio`.
 - `src/config.test.ts`, `src/i18n/catalog.test.ts`: unit testy přes `node:test` nad skutečnými daty.
 - `e2e/smoke.spec.ts`: e2e přes skutečnou stránku, přístupné lokátory, žádné chyby v konzoli.
 

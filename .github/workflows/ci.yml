@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, typecheck, test, build, e2e
+    name: Lint, typecheck, test, builds, release check, e2e
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -29,7 +29,12 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # `npm run build` empties dist/, so it runs before the portal builds, which write to dist/<target>/.
       - run: npm run build
+      - run: npm run build:crazygames
+      - run: npm run build:crazygames:full
+      - run: npm run build:poki
+      - run: npm run release:check
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
       - name: Upload Playwright report

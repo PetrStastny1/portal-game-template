@@ -6,13 +6,21 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:crazygames": "VITE_PLATFORM=crazygames VITE_CRAZYGAMES_LAUNCH=basic vite build --outDir dist/crazygames",
+    "build:crazygames:full": "VITE_PLATFORM=crazygames VITE_CRAZYGAMES_LAUNCH=full vite build --outDir dist/crazygames-full",
+    "build:poki": "VITE_PLATFORM=poki vite build --outDir dist/poki",
+    "build:all": "npm run build && npm run build:crazygames && npm run build:crazygames:full && npm run build:poki",
     "preview": "vite preview",
     "lint": "oxlint --deny-warnings src tools e2e",
     "typecheck": "tsc",
     "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "levels:generate": "node tools/levels/write-levels.ts",
-    "levels:verify": "node --test tools/levels/verify.test.ts"
+    "levels:verify": "node --test tools/levels/verify.test.ts",
+    "release:check": "node tools/release/check.ts",
+    "release:package": "node tools/release/package.ts",
+    "media:video": "node tools/release/video.ts",
+    "media:screens": "node tools/release/screens.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
