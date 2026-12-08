@@ -24,3 +24,11 @@
 | 2026-12-08 | Časový limit reklamy | 90 s, pak výsledek „chyba“ a hra pokračuje | Kontrakt chce limit; zaseknuté SDK nesmí zamknout hru | manažer | ne |
 | 2026-12-08 | Poškozený profil | Opraví se na výchozí hodnoty bez `firstVisit`, takže okno denní odměny se může ukázat hned | Hráč už hru hrál; jen úplně nový profil je „první spuštění“ | manažer | ne |
 | 2026-12-08 | Hudba v šabloně | Šablona nedodává žádnou hudební stopu; hra doplní soubory do `public/audio/` a mapu `musicFiles` | Bez souboru by prohlížeč hlásil 404; hudbu si každá hra skládá sama | manažer | ano |
+| 2026-12-08 | Ukázková hra | Klouzačka na canvasu: kotouč jede do zdi, cíl; druhý prvek tlačítko + dveře; 1 úroveň, která dveře zavádí | Krátká hádanka s řešičem a dvěma prvky ukáže celý postup úrovní | manažer | ano |
+| 2026-12-08 | Plán zavádění prvků | Kampaň začne `practiceLevels` úrovněmi bez prvků, prvek i vstoupí na pozici (i+1)·(practiceLevels+1); generátor má volitelné herní pravidlo `accept` | Rovnoměrné zavádění bez ručního ladění; hra pravidla přepíše v nastavení kampaně | manažer | ne |
+| 2026-12-08 | Nástroje úrovní a herní modul | Nástroje (`tools/levels`) nikdy neimportují herní modul, jen data úrovní | 3D hra táhne Three.js a assety, které v Node nejdou načíst | manažer | ne |
+| 2026-12-08 | Schválení výběru úrovní | Schváleno arbitrem s podmínkami (zámek + aria u zamčených, kontrast hvězd, tečky jen indikátor, kontrola kontrastu při přebarvení) | Odpovídá principům ui-direction | arbitr | ano |
+| 2026-12-08 | Tmavý režim | Šablona má jen světlý vzhled | Snímky a videa pro portály mají vypadat všude stejně | arbitr | ano |
+| 2026-12-08 | Mince za výhru | 5 mincí za každou hvězdu nad dosavadní maximum úrovně | Opakováním úrovně nejde farmit | manažer | ano |
+| 2026-12-08 | Interstitial | Při každém „Další úroveň“ (jen Full Launch a Poki), četnost omezuje SDK portálu | Portály řídí frekvenci samy | manažer | ano |
+| 2026-12-08 | Okno denní odměny | Jde zavřít bez vyzvednutí, ten den se při dalším startu ukáže znovu; okno výsledku 600 ms po výhře | Hráč nepřijde o odměnu; výhra je vidět ve hře | manažer | ano |
