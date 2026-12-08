@@ -5,6 +5,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import type { AdOutcome, GameEvent } from '../../src/platform/contract.ts'
 import { profileKey } from '../../src/save/profile.ts'
 import type { LocalDate, Profile } from '../../src/save/contract.ts'
+import type { InterstitialRules } from '../../src/shell/interstitial.ts'
 import type { TestGameFailures } from './testGame.ts'
 
 export { expect }
@@ -47,6 +48,8 @@ export interface ShellSetup {
   /** Replaces the game with e2e/support/testGame.ts. */
   testGame?: boolean
   failures?: TestGameFailures
+  /** Replaces `gameConfig.interstitial`; without it the template's defaults apply. */
+  interstitial?: InterstitialRules
   /** Installs the recording platform from `recordingPlatform`. */
   platform?: PlatformSetup
 }
@@ -80,10 +83,11 @@ export async function openShell(page: Page, setup: ShellSetup = {}): Promise<voi
     )
   }
   await page.addInitScript(
-    ({ stored, today, failures, key }) => {
+    ({ stored, today, failures, interstitial, key }) => {
       if (stored) localStorage.setItem(key, stored)
       if (today) window.__gameTestToday = today
       if (failures) window.__testGameFailures = failures
+      if (interstitial) window.__gameTestInterstitial = interstitial
       // Records the bus levels the audio service fades to, so a test can tell whether the game is audible.
       const buses = new Map<AudioParam, number>()
       const setTarget = AudioParam.prototype.setTargetAtTime
@@ -93,7 +97,7 @@ export async function openShell(page: Page, setup: ShellSetup = {}): Promise<voi
         return setTarget.call(this, value, startTime, timeConstant)
       }
     },
-    { stored: setup.stored && JSON.stringify(setup.stored), today: setup.today, failures: setup.failures, key: profileKey },
+    { stored: setup.stored && JSON.stringify(setup.stored), today: setup.today, failures: setup.failures, interstitial: setup.interstitial, key: profileKey },
   )
   if (setup.platform) await page.addInitScript(recordingPlatform, setup.platform)
   await page.goto('/')

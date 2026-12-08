@@ -9,7 +9,7 @@ export interface WindowContent {
   body?: readonly Node[]
   /** Buttons in a column, the main one first. */
   actions?: readonly HTMLButtonElement[]
-  /** Closes the window from its close button or Esc. Absent for a window the player has to answer. */
+  /** Closes the window from its close button, Esc or a click outside it. Absent for a window the player has to answer. */
   dismiss?: () => void
 }
 
@@ -51,6 +51,10 @@ export function createModal(options: ModalOptions): Modal {
   sheet.setAttribute('aria-labelledby', 'window-title')
   sheet.tabIndex = -1
   element.append(sheet)
+  // A click on the dimmed area around the window, not inside it.
+  element.addEventListener('click', (event) => {
+    if (event.target === element) content?.dismiss?.()
+  })
 
   let build: (() => WindowContent) | undefined
   let content: WindowContent | undefined

@@ -58,15 +58,15 @@ Na `reportOutcome` shell uloží výhru (`recordWin`), připíše mince (5 za ka
 
 ### R9 Reklamy
 
-Interstitial jen při přechodu na další úroveň z okna výsledku a jen když `supportsAd('interstitial')`. Rewarded jen na kliknutí hráče (zdvojení denní odměny) a jen když `supportsAd('rewarded')`. Od žádosti do vyřízení: hra zastavená, gameplay u portálu zastavený, zvuk ztlumený (`ad`), vstup zamčený (`#app` je `inert`, Esc nic neotevře). Žádost i výsledek se hlásí (`ad_request`, `ad_outcome`).
+Interstitial jen při přechodu na další úroveň z okna výsledku (nikdy po prohře), jen když `supportsAd('interstitial')` a pravidla v `gameConfig.interstitial` (`src/config.ts`) ho dovolí. Výchozí: ne po vyhrané úrovni 1–5 (`afterLevel: 5`), nejvýš jednou za 3 vyhrané úrovně (`everyLevels: 3`) a nejdřív 180 s po předchozí reklamě (`minIntervalMs`); hra čísla přepíše v configu. Počítá se za jedno sezení (v paměti), první reklama nečeká na čas; vyhrané úrovně se počítají i během čekání na čas. Logika je v `src/shell/interstitial.ts` s injektovanými hodinami (`performance.now` z `main.ts`). Rewarded jen na kliknutí hráče (zdvojení denní odměny) a jen když `supportsAd('rewarded')`. Od žádosti do vyřízení: hra zastavená, gameplay u portálu zastavený, zvuk ztlumený (`ad`), vstup zamčený (`#app` je `inert`, Esc nic neotevře). Žádost i výsledek se hlásí (`ad_request`, `ad_outcome`).
 
-- **Scénář:** `CrazyGames Basic Launch never asks for an ad`, `Full Launch and Poki show an interstitial between levels with the sound muted and input locked`. `e2e/portal.spec.ts`.
+- **Scénář:** `CrazyGames Basic Launch never asks for an ad`, `with the default rules no ad follows the first levels`, `a lost level is never followed by an ad`, `Full Launch and Poki show an interstitial between levels with the sound muted and input locked` (`e2e/portal.spec.ts`; testy reklamy přepisují pravidla přes dev-only `window.__gameTestInterstitial`). Hranice 5. a 6. úrovně, 3 úrovně, 3 minuty a vlastní pravidla hry: `src/shell/interstitial.test.ts`.
 
 ### R10 Denní odměna
 
-Okno se ukáže při startu vracejícího se hráče v pozdější den, než je `firstVisit`, když dnešní odměna není vybraná; nikdy při prvním spuštění. Ukazuje 7denní řadu mincí (`dailyRewardCoins`) s dnešním dnem. „Claim“ připíše mince; „Double it with an ad“ (jen s rewarded reklamou) je zdvojí, jen když reklama doběhne (`completed`), jinak okno oznámí, že reklama není, a nechá obyčejné vyzvednutí. Okno jde zavřít bez vyzvednutí.
+Okno se ukáže při startu vracejícího se hráče v pozdější den, než je `firstVisit`, když dnešní odměna není vybraná; nikdy při prvním spuštění. Ukazuje 7denní řadu mincí (`dailyRewardCoins`) s dnešním dnem. „Claim“ připíše mince; „Double it with an ad“ (jen s rewarded reklamou) je zdvojí, jen když reklama doběhne (`completed`), jinak okno oznámí, že reklama není, a nechá obyčejné vyzvednutí. Zavření okna (křížek, Esc, klik mimo okno) odměnu rovnou připíše stejně jako „Claim“ (jednoduchou, bez zdvojení); denní odměna tak nepropadne. Klik mimo okno zavře každé zavíratelné okno shellu.
 
-- **Scénář:** `a later day than the first visit shows the window and the claim adds the coins`, `the next day continues the row and a claimed day shows no window`, `the day of the first visit shows no window`, `a rewarded ad doubles the coins only when it completes`. `e2e/screens.spec.ts`.
+- **Scénář:** `a later day than the first visit shows the window and the claim adds the coins`, `the next day continues the row and a claimed day shows no window`, `the day of the first visit shows no window`, `closing the window with the close button / Esc / a click outside the window claims the reward`, `a rewarded ad doubles the coins only when it completes`. `e2e/screens.spec.ts`.
 
 ### R11 Zvuk
 

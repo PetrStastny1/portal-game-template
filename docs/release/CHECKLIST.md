@@ -4,6 +4,18 @@ Steps for releasing a game built on the template to CrazyGames (Basic Launch fir
 
 Portals take a FOLDER with `index.html` in its root. CrazyGames does not accept a ZIP. `npm run release:package` produces that folder.
 
+## 0. Look before the style is locked
+
+- [ ] Before a game's visual style is locked, compare it with 10 recently approved games of the same category on CrazyGames (screens, covers, first levels). Write the links and the conclusions (what the game takes over, what it deliberately does differently) in `docs/design/COMPARISON.md` (copy `docs/design/COMPARISON.template.md`). Without this file the style is not locked.
+- [ ] Appearance rules (from the comparison of recently approved puzzle games; Parcel Pull was rejected for overall quality):
+  - Light, varied palette; the background calmer than the game pieces.
+  - A full board with plenty of pieces to clear.
+  - Tutorial without text (a hand or a mascot) in the first levels.
+  - The level goal and progress are always visible.
+  - Icon buttons instead of text buttons.
+  - Title screen with a scene and a big Play, not statistics (the template shows only the name, Play and Levels; the game supplies the scene through its backdrop).
+  - Cover with a striking character or object and a big title.
+
 ## 1. Before the build
 
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` pass.
@@ -23,6 +35,7 @@ Portals take a FOLDER with `index.html` in its root. CrazyGames does not accept 
 ## 3. Manual check in the portal's own test environment
 
 - [ ] CrazyGames: open the package in the CrazyGames Preview (private). The game starts, Basic Launch asks for no ad, a level can be won and the next one opens, the portal mute silences the game.
+- [ ] Interstitial rules (`interstitial` in `src/config.ts`) are the template defaults or the game's deliberate change: never after a loss, none in the first 5 levels, at most one per 3 levels and 3 minutes apart.
 - [ ] CrazyGames Full Launch: interstitial between levels and the rewarded ad (hint or reward) finish and give control back.
 - [ ] Poki: open the package in the [Poki Inspector](https://inspector.poki.dev/). Loading, the event sequence on a move, pause and ad, a finished and a cancelled rewarded ad.
 - [ ] The game also runs with the SDK script blocked (local mode) and offline after loading.

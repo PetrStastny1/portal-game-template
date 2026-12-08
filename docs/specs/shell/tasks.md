@@ -5,6 +5,7 @@
 - [x] Titulní obrazovka, okna (pauza, nastavení, výsledek, denní odměna, chyba startu)
 - [x] Zapojení služeb v `src/main.ts`: platforma, úložiště, jazyk, zvuk (odemčení při každém gestu, ztlumení), vibrace
 - [x] Reklamy: interstitial mezi úrovněmi, rewarded pro denní odměnu, zámek vstupu a ztlumení
+- [x] Pravidla interstitialu v configu (po 5. úrovni, 1 za 3 úrovně, 3 min, nikdy po prohře) a připsání denní odměny při zavření okna
 - [x] `__gameTestControl` nad shellem
 - [x] E2E obrazovek a portálových pravidel nad testovací hrou a zaznamenávající platformou (Chromium + WebKit)
 - [x] Podmínky schválení: zámek a `aria-disabled`, hvězdy na panelu s obrysem, tečky jen ukazatel, kontrola kontrastu v `docs/design/README.md`, snímky v `docs/design/approved/`

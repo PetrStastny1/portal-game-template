@@ -10,6 +10,18 @@ export const gameConfig = {
   languages: ['en', 'cs'],
   /** Levels per world on the level select screen. */
   levelsPerWorld: 20,
+  /**
+   * When the shell may show a full-screen ad between levels (Full Launch and Poki only; the portal still decides whether
+   * one is available). Never after a loss. A game changes the numbers here.
+   */
+  interstitial: {
+    /** No ad while the level just won is this one or lower. */
+    afterLevel: 5,
+    /** At most one ad per this many levels won. */
+    everyLevels: 3,
+    /** Least time between two ads. */
+    minIntervalMs: 180_000,
+  },
   /** Path the GitHub Pages build is served from: `/<repository name>/`. */
   pagesBase: '/portal-game-template/',
 } as const

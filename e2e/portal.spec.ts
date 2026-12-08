@@ -111,8 +111,29 @@ test('CrazyGames Basic Launch never asks for an ad', async ({ page }) => {
   expect((await platformSignals(page)).filter((entry) => entry.startsWith('requestAd'))).toEqual([])
 })
 
-test('Full Launch and Poki show an interstitial between levels with the sound muted and input locked', async ({ page }) => {
+// Every win may have an ad, so the tests below see the ad itself rather than the rules.
+const everyWin = { afterLevel: 0, everyLevels: 1, minIntervalMs: 0 }
+
+test('with the default rules no ad follows the first levels', async ({ page }) => {
   await openShell(page, { testGame: true, platform: { ads: true } })
+  await expect.poll(() => lastSignal(page)).toBe('gameplayStart')
+  await page.evaluate(() => window.__testGame!.win(3, 7))
+  await page.getByRole('dialog', { name: 'Level complete' }).getByRole('button', { name: 'Next level' }).click()
+  await expect.poll(() => testGameCalls(page)).toContain('startLevel 2')
+  expect((await platformSignals(page)).filter((entry) => entry.startsWith('requestAd'))).toEqual([])
+})
+
+test('a lost level is never followed by an ad', async ({ page }) => {
+  await openShell(page, { testGame: true, platform: { ads: true }, interstitial: everyWin })
+  await expect.poll(() => lastSignal(page)).toBe('gameplayStart')
+  await page.evaluate(() => window.__testGame!.lose())
+  await page.getByRole('dialog', { name: 'Level failed' }).getByRole('button', { name: 'Try again' }).click()
+  await expect.poll(() => testGameCalls(page)).toContain('restart')
+  expect((await platformSignals(page)).filter((entry) => entry.startsWith('requestAd'))).toEqual([])
+})
+
+test('Full Launch and Poki show an interstitial between levels with the sound muted and input locked', async ({ page }) => {
+  await openShell(page, { testGame: true, platform: { ads: true }, interstitial: everyWin })
   await expect.poll(() => lastSignal(page)).toBe('gameplayStart')
   // The first gesture unlocks the sound.
   await page.getByRole('button', { name: 'Pause' }).click()

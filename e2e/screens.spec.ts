@@ -143,13 +143,30 @@ test.describe('daily reward', () => {
     await openShell(page, { testGame: true, today: '2026-12-03', stored: { ...stored, daily: { date: '2026-12-02', day: 1 } } })
     const daily = page.getByRole('dialog', { name: 'Daily reward' })
     await expect(daily.locator('[aria-current="date"]')).toHaveAccessibleName('Day 2, Coins: 15')
-    await daily.getByRole('button', { name: 'Close' }).click()
+    await daily.getByRole('button', { name: 'Claim' }).click()
     await expect(daily).toBeHidden()
 
     await openShell(page, { testGame: true, today: '2026-12-03', stored: { ...stored, daily: { date: '2026-12-03', day: 2 } } })
     await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
+
+  // Closing the window must not forfeit the reward.
+  const closers = {
+    'the close button': (page: Page) => page.getByRole('dialog', { name: 'Daily reward' }).getByRole('button', { name: 'Close' }).click(),
+    Esc: (page: Page) => page.keyboard.press('Escape'),
+    'a click outside the window': (page: Page) => page.locator('.modal').click({ position: { x: 4, y: 4 } }),
+  }
+  for (const [name, close] of Object.entries(closers)) {
+    test(`closing the window with ${name} claims the reward`, async ({ page }) => {
+      await openShell(page, { testGame: true, today: '2026-12-02', stored, platform: { ads: false } })
+      await expect(page.getByRole('dialog', { name: 'Daily reward' })).toBeVisible()
+      await close(page)
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(page.getByLabel('Coins: 10')).toBeVisible()
+      expect(await storedProfile(page)).toMatchObject({ coins: 10, daily: { date: '2026-12-02', day: 1 } })
+    })
+  }
 
   test('the day of the first visit shows no window', async ({ page }) => {
     await openShell(page, { testGame: true, today: '2026-12-01', stored })
