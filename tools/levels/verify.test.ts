@@ -2,7 +2,7 @@
 // what `levels:generate` writes from the game's campaign settings.
 
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { demoCampaign } from '../../src/demo/levels/campaign.ts'
 import { buildCampaign } from './campaign.ts'
@@ -53,4 +53,14 @@ test('verification reports broken files', () => {
   const walledIn = { ...first, level: { rows: ['S#...', '#....', '.....', '.....', '....G'] } }
   assert.ok(check([walledIn]).includes('Level 1: the solver finds no solution (unsolvable after 1 states)'))
   assert.deepEqual(check(second), [])
+})
+
+test('the registry and the tools never import a game module', () => {
+  const dir = new URL('./', import.meta.url)
+  const files = readdirSync(dir).filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
+  for (const name of files) {
+    const imports = [...readFileSync(new URL(name, dir), 'utf8').matchAll(/(?:from|import) '([^']+)'/g)].map((match) => match[1])
+    const games = imports.filter((path) => /src\/[^/]+\/index(\.ts)?$/.test(path))
+    assert.deepEqual(games, [], `${name} imports a game module`)
+  }
 })

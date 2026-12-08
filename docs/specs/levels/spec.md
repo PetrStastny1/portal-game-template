@@ -28,6 +28,8 @@ Obecné nástroje pro úrovně (`tools/levels/`) a ukázková hra (`src/demo/`),
 
 Hra zaregistruje svou kampaň (`CampaignSettings`: hra, soubor, počet, seed, plán, velikost výběru, limity) v `tools/levels/campaigns.ts`. `npm run levels:generate` vygeneruje, seřadí a zapíše `levels.json` každé kampaně (`DeliveredLevel` podle API.md). `npm run levels:verify` (součást `npm test`) ověří každý soubor podle API.md: počet podle `GameDefinition.levelCount`, čísla od 1 po jedné, uložené řešení vede jen po povolených tazích do cíle a je nejkratší, metriky, prvky a otisk odpovídají, otisky jsou jedinečné, `introduces` je právě u první úrovně s prvkem. Navíc ověří, že soubor je přesně to, co z nastavení zapíše `levels:generate`.
 
+Registr a nástroje `levels:*` hru neimportují: z `src/<hra>/` berou jen pravidla, nastavení kampaně a data úrovní (`src/<hra>/levels/index.ts` nad `levels.json`, ze kterého čte i `GameDefinition.levelCount`), nikdy `src/<hra>/index.ts` ani vykreslení. Nástroje i `npm test` běží v čistém Node, kde se Three.js, modely a `?url` assety nenačtou. Hlídá to test v `tools/levels/verify.test.ts`.
+
 - **Scénář:** Dodané úrovně ukázkové hry projdou ověřením a odpovídají výstupu generátoru. Ověřuje `tools/levels/verify.test.ts`.
 - **Scénář:** Špatný počet, číslování, duplicita, neplatné nebo nenejkratší řešení, změněné metriky, prvky, otisk, chybějící `introduces` a neřešitelná úroveň se nahlásí. Ověřuje `tools/levels/verify.test.ts`.
 

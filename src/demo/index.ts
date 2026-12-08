@@ -1,16 +1,12 @@
 // The demo game: a short sliding puzzle drawn into a canvas. It shows what a game on the template provides — the
 // contract in src/game/contract.ts, rules shared with the level tools, delivered levels with stored solutions.
 
-import type { DeliveredLevel } from '../../tools/levels/contract.ts'
 import type { GameDefinition, Viewport } from '../game/contract.ts'
 import type { Stars } from '../save/contract.ts'
 import { cellCentre, drawScene, layout } from './board.ts'
-import levelsFile from './levels/levels.json' with { type: 'json' }
+import { levels } from './levels/index.ts'
 import { isStuck, move, readBoard } from './rules.ts'
-import type { Board, Level, Move, State } from './rules.ts'
-
-// `npm test` runs levels:verify over this file, so the game trusts it as it is.
-const levels = levelsFile as readonly DeliveredLevel<Level, Move>[]
+import type { Board, Move, State } from './rules.ts'
 
 const slideMsPerCell = 70
 const playbackPauseMs = 350
