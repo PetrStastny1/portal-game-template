@@ -1,7 +1,7 @@
 // The shell's windows (pause, settings, result, daily reward, start error): one modal panel over the screen. Its
 // content is built by a function, so a language change can build it again in place.
 
-import { icon } from './icons.ts'
+import { icon, type IconName } from './icons.ts'
 import { keyboardInUse } from './inputMode.ts'
 
 export interface WindowContent {
@@ -25,11 +25,13 @@ export interface Modal {
   dismiss(): boolean
 }
 
-export function actionButton(label: string, run: () => void, primary = false): HTMLButtonElement {
+/** A text button; the optional icon stands before the label. */
+export function actionButton(label: string, run: () => void, primary = false, iconName?: IconName): HTMLButtonElement {
   const button = document.createElement('button')
   button.type = 'button'
   button.className = primary ? 'action primary' : 'action'
-  button.textContent = label
+  if (iconName) button.append(icon(iconName))
+  button.append(label)
   button.addEventListener('click', run)
   return button
 }

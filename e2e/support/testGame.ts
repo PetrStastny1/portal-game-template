@@ -31,6 +31,15 @@ export const testGame: GameDefinition<null> = {
   levelCount: 3,
   betterScore: 'lower',
   storage: { initial: () => null, parse: () => null },
+  createTitleScene(host) {
+    calls.push('titleScene.create')
+    host.dataset.scene = 'test'
+    return {
+      resize: ({ width, height }) => calls.push(`titleScene.resize ${width > 0 && height > 0}`),
+      resume: () => calls.push('titleScene.resume'),
+      pause: () => calls.push('titleScene.pause'),
+    }
+  },
   create(_host, services) {
     const failures = window.__testGameFailures ?? {}
     let level = 0

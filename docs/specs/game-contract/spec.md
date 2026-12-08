@@ -50,3 +50,9 @@ Hra dostane zvuk, vibrace, aktuální jazyk a texty, `prefersReducedMotion()`, v
 
 - **Scénář:** V dev serveru `__gameTestControl.openLevel(1)` otevře úroveň ukázkové hry, `playSolution()` se vyřídí a úroveň je vyřešená; `openLevel(2)` odmítne `RangeError`. Ověřuje e2e `e2e/smoke.spec.ts`.
 - **Scénář:** `media:video` natočí ukázkovou úroveň přes `__gameTestControl` (viz `docs/specs/release/spec.md`).
+
+### R7 Scéna úvodní obrazovky
+
+`GameDefinition.createTitleScene(host, services)` je volitelné. Šablona ho zavolá jednou při prvním zobrazení titulu s prázdným hostem přes celou obrazovku za titulem; hra vrátí `TitleScene` (`resize`, `resume`, `pause`). `resize` přijde po vytvoření a při každé změně velikosti, `resume` při každém zobrazení titulu, `pause` při každém skrytí (hra pak nesmí běžet žádné animační snímky). Při `prefers-reduced-motion` šablona scénu přesto obnoví a hra podle `services.prefersReducedMotion()` nakreslí klidný obrázek. Bez háčku titul ukáže jen pozadí.
+
+- **Scénář:** `the game's title scene runs only while the title screen is visible, and Play stays the largest control`. `e2e/screens.spec.ts`.

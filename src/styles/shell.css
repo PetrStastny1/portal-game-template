@@ -296,6 +296,10 @@ button {
 /* Buttons with text: one primary action per screen, the others grey */
 
 .action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   min-height: var(--hit-target);
   padding: var(--space-3) var(--space-6);
   border: 0;
@@ -351,10 +355,17 @@ button {
   left: max(var(--space-3), env(safe-area-inset-left));
 }
 
-/* Title screen */
+/* Title screen: the game's scene (or the backdrop) fills the screen; the title and the buttons lie directly on it. */
+
+.title-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
 
 .title-sheet {
-  width: min(100%, var(--sheet-max-width-narrow));
+  position: relative;
+  width: min(100%, 560px);
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-areas:
@@ -364,33 +375,57 @@ button {
     'levels levels levels'
     'notice notice notice';
   align-items: center;
-  row-gap: var(--space-4);
+  justify-items: center;
+  row-gap: var(--space-6);
+  padding: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .title-sheet .coins {
   grid-area: coins;
+  justify-self: start;
+  background: var(--material-sheet);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
 }
 
 .title-sheet .settings {
   grid-area: settings;
+  justify-self: end;
 }
 
 .title-name {
   grid-area: name;
+  margin: 0;
   padding-block: var(--space-6);
-  font-size: var(--text-large-title);
+  font-size: calc(var(--text-large-title) * 1.5);
   font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
   text-align: center;
   text-wrap: balance;
 }
 
-.title-sheet .primary {
+/* Play is by far the largest element of the screen. */
+.title-sheet .play {
   grid-area: play;
-  min-height: calc(var(--hit-target) + var(--space-4));
-  font-size: var(--text-title-3);
+  width: 100%;
+  min-height: calc(var(--hit-target) * 2);
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: calc(var(--text-title-1) * 1.25);
+  font-weight: var(--weight-bold);
 }
 
-.title-sheet .action:not(.primary) {
+.title-sheet .play .icon {
+  width: 36px;
+  height: 36px;
+  fill: currentColor;
+}
+
+.title-sheet .levels {
   grid-area: levels;
 }
 
@@ -694,5 +729,6 @@ button {
 
   .title-name {
     padding-block: var(--space-2);
+    font-size: var(--text-large-title);
   }
 }

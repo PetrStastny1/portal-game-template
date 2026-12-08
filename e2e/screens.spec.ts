@@ -23,6 +23,22 @@ test('Play on the title screen opens the first level without a win', async ({ pa
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
 })
 
+test("the game's title scene runs only while the title screen is visible, and Play stays the largest control", async ({ page }) => {
+  await openShell(page, returning)
+  await expect(page.locator('.title-scene[data-scene="test"]')).toHaveCount(1)
+  await expect.poll(() => testGameCalls(page)).toEqual(expect.arrayContaining(['titleScene.create', 'titleScene.resize true', 'titleScene.resume']))
+  const play = await page.getByRole('button', { name: 'Play' }).boundingBox()
+  const levels = await page.getByRole('button', { name: 'Levels' }).boundingBox()
+  const settings = await page.getByRole('button', { name: 'Settings' }).boundingBox()
+  expect(play && levels && settings && play.width * play.height > 4 * Math.max(levels.width * levels.height, settings.width * settings.height)).toBe(true)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(() => testGameCalls(page)).toContain('titleScene.pause')
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Levels' }).click()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect.poll(async () => (await testGameCalls(page)).filter((call) => call === 'titleScene.resume').length).toBe(2)
+})
+
 test('settings switch the sound and vibration and change the language at once', async ({ page }) => {
   await openShell(page, returning)
   await page.getByRole('button', { name: 'Settings' }).click()

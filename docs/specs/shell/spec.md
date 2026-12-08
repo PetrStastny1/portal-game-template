@@ -22,9 +22,9 @@ Pořadí: `createPlatform` → `loadingStart` → profil → jazyk → zvuk a vi
 
 ### R3 Titulní obrazovka
 
-Vracející se hráč začne na titulní obrazovce: název hry, mince, nastavení, „Play“ a „Levels“. „Play“ otevře nejnižší odemčenou úroveň bez výhry. Když se postup neukládá (`persistent: false`), obrazovka to řekne.
+Vracející se hráč začne na titulní obrazovce: scéna hry (nebo pozadí), název hry, malá kapsle s mincemi, velké dominantní „Play“ (ikona + text, řádově větší než ostatní prvky) a ikonová tlačítka pro výběr úrovní a nastavení (název čtečce přes `aria-label`); žádné statistiky. Hra smí dodat animovanou scénu háčkem `GameDefinition.createTitleScene` (viz `docs/specs/game-contract/spec.md`): šablona ji vytvoří při prvním zobrazení titulu, `resume` volá při každém zobrazení titulu a `pause` při každém skrytí. Textová tlačítka v oknech (pauza, výsledek, denní odměna, chyba startu) mají před textem ikonu. „Play“ otevře nejnižší odemčenou úroveň bez výhry. Když se postup neukládá (`persistent: false`), obrazovka to řekne.
 
-- **Scénář:** `Play on the title screen opens the first level without a win`. `e2e/screens.spec.ts`.
+- **Scénář:** `Play on the title screen opens the first level without a win`; `the game's title scene runs only while the title screen is visible, and Play stays the largest control`. `e2e/screens.spec.ts`.
 
 ### R4 Výběr úrovní
 

@@ -29,12 +29,12 @@ function line(content: string, className: string): HTMLParagraphElement {
 
 export function resultWindow(options: ResultWindowOptions): WindowContent {
   const { text, outcome } = options
-  const levels = actionButton(text('levels'), options.onLevels)
+  const levels = actionButton(text('levels'), options.onLevels, false, 'levels')
   if (outcome.kind === 'lost') {
     return {
       title: text('levelFailed'),
       body: [line(text('level', { level: outcome.level }), 'window-text')],
-      actions: [actionButton(text('retry'), options.onReplay, true), levels],
+      actions: [actionButton(text('retry'), options.onReplay, true, 'restart'), levels],
     }
   }
 
@@ -60,7 +60,7 @@ export function resultWindow(options: ResultWindowOptions): WindowContent {
   }
   body.push(scores)
 
-  const replay = actionButton(text('replay'), options.onReplay, !options.hasNext)
-  const actions = options.hasNext ? [actionButton(text('nextLevel'), options.onNext, true), replay, levels] : [replay, levels]
+  const replay = actionButton(text('replay'), options.onReplay, !options.hasNext, 'restart')
+  const actions = options.hasNext ? [actionButton(text('nextLevel'), options.onNext, true, 'next'), replay, levels] : [replay, levels]
   return { title: text('levelComplete'), body, actions }
 }

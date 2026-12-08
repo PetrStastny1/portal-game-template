@@ -89,6 +89,8 @@ Typy: `src/haptics/contract.ts`. Implementace: WP3. Volá: shell (přepínač), 
 
 Typy: `src/game/contract.ts`, chování a scénáře `docs/specs/game-contract/spec.md`. Implementuje: hra (ukázková hra `src/demo/`). Volá: `src/main.ts` a shell.
 
+`GameDefinition.createTitleScene?` (volitelné): hra vykreslí animovanou scénu úvodní obrazovky, šablona ji pozastavuje, když titul není vidět.
+
 `src/game/index.ts` exportuje `game: GameDefinition<GameData>`. Jiná hra = jiný export v tomto souboru, nic dalšího se nemění.
 
 - Shell vytvoří prázdný `host` element v rámu, který už má rozměr, a zavolá `game.create(host, services)`. Do `host` šablona nic nevkládá a nečte ho; hra v něm může mít DOM, `<canvas>` 2D nebo WebGL.

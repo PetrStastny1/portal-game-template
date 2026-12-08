@@ -5,6 +5,7 @@ import type { GameDefinition, Viewport } from '../game/contract.ts'
 import type { Stars } from '../save/contract.ts'
 import { cellCentre, drawScene, layout } from './board.ts'
 import { levels } from './levels/index.ts'
+import { createDemoTitleScene } from './titleScene.ts'
 import { isStuck, move, readBoard } from './rules.ts'
 import type { Board, Move, State } from './rules.ts'
 
@@ -56,6 +57,7 @@ export const demoGame: GameDefinition<null> = {
   levelCount: levels.length,
   betterScore: 'lower',
   storage: { initial: () => null, parse: () => null },
+  createTitleScene: createDemoTitleScene,
   create(host, services) {
     const canvas = document.createElement('canvas')
     canvas.className = 'demo-game'

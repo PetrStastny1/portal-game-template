@@ -51,7 +51,7 @@ export function dailyWindow(options: DailyWindowOptions): WindowContent {
     body.push(notice)
   }
 
-  const actions = [actionButton(text('dailyRewardClaim'), () => options.onClaim(1), true)]
-  if (options.rewardedAds) actions.push(actionButton(text('dailyRewardDouble'), () => options.onClaim(2)))
+  const actions = [actionButton(text('dailyRewardClaim'), () => options.onClaim(1), true, 'coins')]
+  if (options.rewardedAds) actions.push(actionButton(text('dailyRewardDouble'), () => options.onClaim(2), false, 'coins'))
   return { title: text('dailyRewardTitle'), body, actions, dismiss: options.onClose }
 }

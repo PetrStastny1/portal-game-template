@@ -1,5 +1,7 @@
-// Title screen: the game's name, Play (the first level without a win), the level select and the settings.
+// Title screen: the game's scene (if the game draws one), its name, a big Play (the first level without a win), the
+// level select and the settings as icon buttons.
 
+import type { TitleScene, Viewport } from '../game/contract.ts'
 import type { Translate } from '../i18n/contract.ts'
 import { actionButton } from './dialog.ts'
 import { icon } from './icons.ts'
@@ -8,6 +10,8 @@ import { keyboardInUse } from './inputMode.ts'
 export interface TitleOptions {
   name: string
   text: Translate
+  /** The game's scene behind the title; absent means the backdrop pictures alone. */
+  createScene?(host: HTMLElement): TitleScene
   onPlay(): void
   onLevels(): void
   onSettings(): void
@@ -38,6 +42,11 @@ export function createTitle(options: TitleOptions): Title {
   element.hidden = true
   element.setAttribute('aria-labelledby', 'title-name')
 
+  const sceneHost = document.createElement('div')
+  sceneHost.className = 'title-scene'
+  sceneHost.setAttribute('aria-hidden', 'true')
+  let scene: TitleScene | undefined
+
   const sheet = document.createElement('div')
   sheet.className = 'sheet title-sheet'
 
@@ -48,7 +57,7 @@ export function createTitle(options: TitleOptions): Title {
 
   const settings = document.createElement('button')
   settings.type = 'button'
-  settings.className = 'icon-button settings'
+  settings.className = 'icon-button floating settings'
   settings.append(icon('settings'))
   settings.addEventListener('click', () => options.onSettings())
 
@@ -57,23 +66,44 @@ export function createTitle(options: TitleOptions): Title {
   name.className = 'title-name'
   name.textContent = options.name
 
-  const play = actionButton('', () => options.onPlay(), true)
-  const levels = actionButton('', () => options.onLevels())
+  const play = actionButton('', () => options.onPlay(), true, 'play')
+  play.classList.add('play')
+  const levels = document.createElement('button')
+  levels.type = 'button'
+  levels.className = 'icon-button floating levels'
+  levels.append(icon('levels'))
+  levels.addEventListener('click', () => options.onLevels())
 
   const notice = document.createElement('p')
   notice.className = 'notice'
 
   sheet.append(coins, settings, name, play, levels, notice)
-  element.append(sheet)
+  element.append(sceneHost, sheet)
 
   function render(): void {
     settings.setAttribute('aria-label', text('settings'))
     coinsCount.textContent = String(state.coins)
     coins.setAttribute('aria-label', text('coins', { coins: state.coins }))
-    play.textContent = text('play')
-    levels.textContent = text('levels')
+    play.replaceChildren(icon('play'), text('play'))
+    levels.setAttribute('aria-label', text('levels'))
     notice.textContent = text('progressUnavailable')
     notice.hidden = state.persistent
+  }
+
+  /** The scene is created on the first show, when the screen has its size. */
+  function showScene(): void {
+    if (!options.createScene) return
+    if (!scene) {
+      scene = options.createScene(sceneHost)
+      const fit = () => {
+        const { width, height } = sceneHost.getBoundingClientRect()
+        const viewport: Viewport = { width, height, pixelRatio: devicePixelRatio }
+        scene?.resize(viewport)
+      }
+      fit()
+      new ResizeObserver(fit).observe(sceneHost)
+    }
+    scene.resume()
   }
 
   return {
@@ -86,10 +116,12 @@ export function createTitle(options: TitleOptions): Title {
       state = next
       render()
       element.hidden = false
+      showScene()
       if (keyboardInUse()) play.focus()
     },
     hide() {
       element.hidden = true
+      scene?.pause()
     },
     render,
   }

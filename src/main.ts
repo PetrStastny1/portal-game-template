@@ -105,9 +105,11 @@ pauseButton.append(icon('pause'))
 pauseButton.addEventListener('click', () => openPause())
 frame.append(host, pauseButton)
 
+const createTitleScene = game.createTitleScene?.bind(game)
 const title = createTitle({
   name: gameConfig.name,
   text,
+  createScene: createTitleScene && ((sceneHost) => createTitleScene(sceneHost, services)),
   onPlay: () => void openLevel(nextLevel(save.profile)),
   onLevels: () => showLevelSelect(),
   onSettings: () => openSettings(closeWindow),
@@ -178,7 +180,7 @@ async function retrying(step: () => Promise<void> | void): Promise<void> {
           const again = actionButton(text('retry'), () => {
             closeWindow()
             retry()
-          }, true)
+          }, true, 'restart')
           return { title: text('startErrorTitle'), body: [message], actions: [again] }
         })
       })
@@ -282,10 +284,10 @@ function pauseWindow(): WindowContent {
   return {
     title: text('paused'),
     actions: [
-      actionButton(text('resume'), closeWindow, true),
-      actionButton(text('restart'), restartLevel),
-      actionButton(text('settings'), () => openSettings(() => openWindow(pauseWindow))),
-      actionButton(text('levels'), showLevelSelect),
+      actionButton(text('resume'), closeWindow, true, 'play'),
+      actionButton(text('restart'), restartLevel, false, 'restart'),
+      actionButton(text('settings'), () => openSettings(() => openWindow(pauseWindow)), false, 'settings'),
+      actionButton(text('levels'), showLevelSelect, false, 'levels'),
     ],
     dismiss: closeWindow,
   }
