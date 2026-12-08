@@ -2,7 +2,29 @@
 
 Shared starting point for casual puzzle games released on CrazyGames and Poki. A new game copies the template and adds its own rules, levels and art; the platform adapters, saved profile, language, sound, vibration, shell screens, level tools and release tooling come with it.
 
-The game layer is separated by a renderer-independent contract (`src/game/contract.ts`), so a game may draw with the DOM, a 2D canvas or WebGL.
+The game layer is separated by a renderer-independent contract (`src/game/contract.ts`), so a game may draw with the DOM, a 2D canvas or WebGL. The included demo game (`src/demo/`, one level, drawn into a canvas) passes CI and the CrazyGames build.
+
+## What the template contains
+
+- Platform adapters for local play, CrazyGames and Poki, with the SDK loaded within a time budget (`src/platform/`).
+- Saved profile with versions and migration, Progress Save on CrazyGames (`src/save/`).
+- Language by browser with English and Czech texts (`src/i18n/`), sound with two buses and muting, vibration (`src/audio/`, `src/haptics/`).
+- Shell: frame and full-screen background, title, level select (worlds of 20), settings, pause, level result, daily reward (`src/shell/`, `src/styles/`).
+- Level tools: solver, generator, difficulty ordering and verification (`tools/levels/`).
+- Release tools: portal builds, package check, preview videos and screenshots (`tools/release/`), checklist and form templates (`docs/release/`).
+- CI (lint, typecheck, tests, all builds, release check, e2e in Chromium and WebKit) and a GitHub Pages workflow for a test preview.
+
+## Start a new game
+
+1. Copy the repository (or use it as a GitHub template) and run `npm ci`.
+2. Rename the game: `src/config.ts` (`id`, `name`, `pagesBase`; the `id` prefixes the storage keys and must not change after release), `name` in `package.json`, `<title>` in `index.html` and the `title` text in `src/i18n/en.json` and `cs.json`.
+3. Replace `src/demo/` with your game. It implements `GameDefinition` from `src/game/contract.ts` (create, start level, pause, resize, destroy, report the outcome, optionally `playSolution` for videos). Select it in `src/game/index.ts`; nothing else imports the game.
+4. Levels: put the rules into a `Puzzle` (`tools/levels/contract.ts`), register a campaign in `tools/levels/campaigns.ts`, then `npm run levels:generate` writes `levels.json` and `npm run levels:verify` checks every solution (`npm test` runs it too).
+5. Graphics and background: draw in your game; replace `src/assets/backdrop-landscape.svg` and `backdrop-portrait.svg`; recolour the shell in `src/styles/tokens.css`. Rules: `docs/design/README.md`.
+6. Music: put `.ogg` and `.m4a` files into `public/audio/` and list them in `musicFiles` in `src/audio/index.ts`. Sound effects are synthesized; try them at `/sounds.html` in development.
+7. Texts: add keys to both `src/i18n/en.json` and `cs.json` (the test requires the same keys); never write player-facing text in code.
+8. Pages preview: `pagesBase` in `src/config.ts` is `/<repository name>/`; pushing to `main` or `release/**` deploys it (`.github/workflows/pages.yml`).
+9. Release: follow `docs/release/CHECKLIST.md`.
 
 ## Run locally
 
@@ -10,29 +32,47 @@ Use the Node.js version in `.nvmrc` (`nvm use`), then:
 
 ```sh
 npm ci
-npm run dev
+PORT=5173 npm run dev
 ```
 
-Open the address Vite prints. Set `PORT` to choose the dev server port (`PORT=5201 npm run dev`); with `PORT` set, Vite fails instead of moving to another port. `/sounds.html` is a development-only sound board and is never part of a build.
+With `PORT` set, Vite fails instead of moving to another port, so parallel copies never meet on one server. `/sounds.html` is a development-only sound board and is never part of a build.
 
-`npm run build` writes the GitHub Pages build to `dist/` with the base path from `src/config.ts` (`pagesBase`). `npm run preview` serves it locally.
+## Commands
 
-## Verify
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server (`PORT`) |
+| `npm run lint`, `typecheck`, `test` | oxlint, TypeScript, unit tests (including level verification) |
+| `npm run test:e2e` | Playwright in Chromium and WebKit; own dev server on `E2E_PORT` (default 43210) |
+| `npm run build` | GitHub Pages build to `dist/` (base path from `src/config.ts`); empties `dist/` |
+| `npm run build:crazygames` | CrazyGames Basic Launch (no ads) to `dist/crazygames/` |
+| `npm run build:crazygames:full` | CrazyGames Full Launch (ads) to `dist/crazygames-full/` |
+| `npm run build:poki` | Poki to `dist/poki/` |
+| `npm run build:all` | All of the above in the right order |
+| `npm run release:check [folder…]` | Checks portal folders (default: the three above) |
+| `npm run release:package -- <target>` | Builds one target and copies it to `release/<id>-<target>-<date>-<commit>/` |
+| `PORT=<port> npm run media:video -- --level <n>` | Records the two preview videos to `release/media/` |
+| `PORT=<port> npm run media:screens -- --level <n>` | Takes title, level select and level screenshots to `release/media/` |
+| `npm run levels:generate`, `levels:verify` | Level tools |
 
-```sh
-npx playwright install chromium webkit
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
-```
+`.env.example` lists every environment variable. Every parallel copy needs its own `PORT` and `E2E_PORT`.
 
-Playwright starts its own dev server on port 43210 and runs in Chromium and WebKit. Set `E2E_PORT` to use another port, for example when two copies run side by side. `.env.example` lists every environment variable.
+## Portal builds
+
+Each portal target is a FOLDER with `index.html` in its root and relative paths only (CrazyGames does not take a ZIP). `npm run build` writes to `dist/` and empties it, so it must run before the portal builds, which write to `dist/<target>/` and empty only their own folder. `build:all` and CI keep this order. `release:check` then fails with a clear message on: missing `index.html`, absolute paths or addresses other than the official SDK scripts, more than 1 500 files, more than 50 MB (warning above 20 MB), `__gameTest` hooks, `sounds.html` and source maps. `release:package` builds one target, copies it to `release/` and runs the same check.
+
+## Preview videos and screenshots
+
+`media:video` and `media:screens` start the development server themselves (`PORT` is required, as the hooks they use exist only in the dev build), open Chromium and drive the game only through `window.__gameTestControl` (`openLevel`, `playSolution`; see "Testovací háčky" in `docs/plan/API.md`). They click nothing inside the game, so they work for any renderer. The videos are 1920x1080 and 1080x1620, 15-20 s, H.264 without sound, and start in a playable level. When the solution is shorter than the video, the next level (or the first after the last) is played on. They need `ffmpeg` and `ffprobe` on `PATH`; after recording, `ffprobe` checks size, length and codec. CI does not record videos.
+
+Known limit: WebGL in headless Chromium uses software rendering, which may be slow or look different from a real GPU. It is not verified yet; the first 3D game on the template will show it. If the video stutters, record with a visible browser: add `--headed`.
 
 ## Where things are
 
-- `src/config.ts`: the game's identity (storage key prefix, name, languages, world size, Pages path).
-- `docs/plan/API.md`: the contracts between the template's parts.
+- `src/config.ts`: the game's identity.
+- `docs/plan/API.md`: the contracts between the template's parts and the test hooks.
+- `docs/release/CHECKLIST.md`: release steps; `crazygames-form.md` and `qa-answers.md`: text templates.
+- `docs/design/README.md`: visual rules of the shell.
+- `docs/specs/<area>/`: behaviour specifications and task lists.
 - `docs/plan/INVENTORY.md`: what the template takes from Parcel Pull, Dockside Jam and Postcard Trail.
 - `docs/decisions/`: decisions, starting with the stack (`0001-stack.md`).

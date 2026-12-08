@@ -85,7 +85,7 @@ Typy: `src/haptics/contract.ts`. Implementace: WP3. Volá: shell (přepínač), 
 
 ## Herní vrstva
 
-Typy: `src/game/contract.ts`, chování a scénáře `docs/specs/game-contract/spec.md`. Implementuje: hra (`src/demo/` WP5, zástupná hra `src/game/placeholder.ts` WP1). Volá: `src/main.ts` a shell.
+Typy: `src/game/contract.ts`, chování a scénáře `docs/specs/game-contract/spec.md`. Implementuje: hra (ukázková hra `src/demo/`). Volá: `src/main.ts` a shell.
 
 `src/game/index.ts` exportuje `game: GameDefinition<GameData>`. Jiná hra = jiný export v tomto souboru, nic dalšího se nemění.
 
