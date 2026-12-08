@@ -38,6 +38,7 @@ function crazyGamesSdk(options: { environment?: CrazyGamesSdk['environment']; in
       sdk.environment = options.environment ?? 'crazygames'
     },
     ad: { requestAd: () => calls.push('requestAd') },
+    user: { systemInfo: { locale: 'en-US' } },
     data: {
       getItem: () => {
         calls.push('data.getItem')
@@ -67,6 +68,7 @@ function pokiSdk(init: PokiSdk['init'] = async () => undefined): PokiSdk {
     gameplayStop: () => undefined,
     commercialBreak: async () => undefined,
     rewardedBreak: async () => false,
+    getLanguage: () => 'en',
   }
 }
 

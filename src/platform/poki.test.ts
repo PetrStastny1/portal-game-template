@@ -13,6 +13,7 @@ function fakeSdk(overrides: Partial<PokiSdk> = {}) {
     gameplayStop: () => calls.push('gameplayStop'),
     commercialBreak: async () => calls.push('commercialBreak'),
     rewardedBreak: async () => false,
+    getLanguage: () => 'cs',
     measure: (category, what, action) => calls.push(`measure:${category}:${what}:${action}`),
     ...overrides,
   }
@@ -107,4 +108,8 @@ test('level events become measure calls, ad events and progress are dropped, mut
   platform.watchPortalMute((muted) => heard.push(muted))()
   deepStrictEqual(heard, [false])
   equal(platform.store, undefined)
+})
+
+test('the player\'s language is the one the SDK reports', () => {
+  equal(createPokiPlatform(fakeSdk().sdk).language, 'cs')
 })

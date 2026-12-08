@@ -3,7 +3,7 @@
 
 import type { Translate } from '../i18n/contract.ts'
 import { dailyRewardCoins, type DailyOffer } from '../save/contract.ts'
-import { actionButton, type WindowContent } from './dialog.ts'
+import { actionButton, rewardedActionButton, type WindowContent } from './dialog.ts'
 import { icon } from './icons.ts'
 
 export interface DailyWindowOptions {
@@ -52,6 +52,6 @@ export function dailyWindow(options: DailyWindowOptions): WindowContent {
   }
 
   const actions = [actionButton(text('dailyRewardClaim'), () => options.onClaim(1), true, 'coins')]
-  if (options.rewardedAds) actions.push(actionButton(text('dailyRewardDouble'), () => options.onClaim(2), false, 'coins'))
+  if (options.rewardedAds) actions.push(rewardedActionButton(text('dailyRewardDouble'), () => options.onClaim(2)))
   return { title: text('dailyRewardTitle'), body, actions, dismiss: options.onClose }
 }

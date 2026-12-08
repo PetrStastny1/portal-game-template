@@ -59,6 +59,8 @@ export interface PlatformSetup {
   /** The platform keeps the profile in its own store instead of `localStorage`. */
   store?: boolean
   portalMuted?: boolean
+  /** The language the portal reports (`Platform.language`). */
+  language?: string
 }
 
 export type PlatformEntry = string | GameEvent
@@ -121,6 +123,7 @@ function recordingPlatform(setup: PlatformSetup): void {
   }
   window.__gameTestPlatform = {
     id: 'crazygames',
+    language: setup.language,
     loadingStart: () => log.push('loadingStart'),
     loadingStop: () => log.push('loadingStop'),
     gameplayStart: () => log.push('gameplayStart'),

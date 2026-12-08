@@ -73,6 +73,12 @@ export interface Platform {
   reportProgress(percentage: number): void
 
   /**
+   * The player's language as a BCP 47 tag, when the portal reports one (CrazyGames `user.systemInfo.locale`, Poki
+   * `getLanguage()`); absent on the local build. The shell prefers it over the browser's languages.
+   */
+  readonly language?: string
+
+  /**
    * The portal's own save storage when it keeps the profile instead of `localStorage` (CrazyGames `SDK.data` once
    * Progress Save is enabled for the game). Absent elsewhere and when the module is disabled.
    */

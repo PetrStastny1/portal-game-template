@@ -45,6 +45,7 @@
   "on": "On",
   "off": "Off",
   "pause": "Pause",
+  "skipTutorial": "Skip tutorial",
   "best": "Best: {best}",
   "coinsEarned": "Coins earned: {coins}",
   "day": "Day {day}",

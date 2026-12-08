@@ -29,7 +29,12 @@ The game layer is separated by a renderer-independent contract (`src/game/contra
 6. Music: put `.ogg` and `.m4a` files into `public/audio/` and list them in `musicFiles` in `src/audio/index.ts`. Sound effects are synthesized; try them at `/sounds.html` in development.
 7. Texts: add keys to both `src/i18n/en.json` and `cs.json` (the test requires the same keys); never write player-facing text in code.
 8. Pages preview: `pagesBase` in `src/config.ts` is `/<repository name>/`; pushing to `main` or `release/**` deploys it (`.github/workflows/pages.yml`).
-9. Full-screen ads: `interstitial` in `src/config.ts` holds the defaults (never after a loss, none in the first 5 levels, at most one per 3 levels, at least 3 minutes apart); change the numbers there only on purpose.
+9. Full-screen ads: `interstitial` in `src/config.ts` holds the one rule the template keeps (never after a loss, none in the first 5 levels). There is no timer or counter of our own: the portal decides how often an ad shows (CrazyGames at most one per 3 minutes, Poki on its own). Do not add one.
+   - Rewarded buttons: use `rewardedActionButton` (clapper icon, never green) and always put the plain "continue" action next to it, at least as large. A level must never be passable only through an ad.
+   - Tutorial: show it in the game with pictures and gestures, and call `services.tutorial.offerSkip(onSkip)` so the player can skip it (portals require it); remember the skip in the game's own data.
+   - Keys: the shell pauses on P, Space and Escape (Escape alone would only work on Poki; CrazyGames ends full screen with it). A game that needs Space for its own action must tell the player how to pause with P.
+   - No full-screen button of your own (the portals provide it; `release:check` fails a build that calls the Fullscreen API) and no external fonts or files (Poki): bundle fonts in `public/fonts/`.
+   - Language comes from the portal when it reports one (CrazyGames locale, Poki `getLanguage()`), then the browser, then English.
 10. Release: follow `docs/release/CHECKLIST.md`.
 
 ## Run locally

@@ -8,6 +8,7 @@ Normativní jsou typy v souborech `contract.ts`; tento dokument popisuje, kdo je
 
 - `id` je předpona všech klíčů úložiště (`<id>.profile`). Po vydání se nesmí měnit.
 - `languages[0]` je záložní jazyk.
+- `interstitial.afterLevel`: žádná reklama po vyhrané úrovni do tohoto čísla. Četnost reklam řídí portál, šablona nemá vlastní časovač.
 - `pagesBase` je `/<název repozitáře>/`. Build bez `VITE_PLATFORM` ho použije jako `base`, portálové buildy mají `./`.
 
 Proměnné buildu (`src/env.d.ts`): `VITE_PLATFORM` = `local` (výchozí) | `crazygames` | `poki`, `VITE_CRAZYGAMES_LAUNCH` = `basic` | `full`.
@@ -64,7 +65,7 @@ Typy: `src/i18n/contract.ts`. Implementace: WP3. Volá: shell, herní služba `t
 
 - `en.json` určuje klíče (`MessageKey`), `cs.json` má přesně stejné klíče (hlídá `src/i18n/catalog.test.ts`). Klíče jsou ploché, `camelCase`. Hra přidává vlastní klíče do obou souborů.
 - `src/i18n/index.ts` exportuje `chooseLanguage: ChooseLanguage` a `createI18n(language: Language): I18n`.
-- `chooseLanguage(saved, navigator.languages)`: uložená volba hráče, jinak první podporovaný jazyk prohlížeče (jen primární část, `cs-CZ` → `cs`), jinak `gameConfig.languages[0]`. Funkce sama na `navigator` nesahá.
+- `chooseLanguage(saved, [platform.language, …navigator.languages])`: uložená volba hráče, jinak první podporovaný jazyk prohlížeče (jen primární část, `cs-CZ` → `cs`), jinak `gameConfig.languages[0]`. Funkce sama na `navigator` nesahá.
 - `translate(key, values)` doplní `{name}` z `values`; neznámý zástupný symbol nechá beze změny.
 - Množná čísla se neřeší: texty se formulují bez skloňování podle čísla, tak aby holé číslo sedělo ve všech jazycích („Mince: 20“, `Coins: {coins}`), ne „20 mincí“.
 
@@ -99,6 +100,7 @@ Typy: `src/game/contract.ts`, chování a scénáře `docs/specs/game-contract/s
 - `pause` zastaví čas, animace i vstup (pauza, okno, reklama, skrytá karta); `resume` je obnoví. Opakované volání nic nemění.
 - Hra hlásí `services.gameplayStart()`, když úroveň čeká na hráče, a `gameplayStop()`, když skončila. Shell to spojí s vlastním stavem (viz Platforma).
 - Dobu úrovně měří shell, ne hra: sčítá čas, kdy je gameplay spuštěný podle `gameplayStart`/`gameplayStop`, a nepočítá pauzu, okna, reklamu ani skrytou kartu.
+- `services.tutorial.offerSkip(onSkip)`: hra nabídne přeskočení návodu; shell ukáže ikonové tlačítko a po stisku zavolá `onSkip`. Vrací funkci, která tlačítko stáhne; shell ho stáhne i při opuštění úrovně. Přeskočení si pamatuje hra ve svých datech.
 - `services.requestPause()`: hra požádá shell o pauzu (např. ztratila pointer lock). Shell otevře pauzu a zavolá `pause`; když už je hra v pauze nebo neběží úroveň, nic se nestane.
 - Když `game.create` vyhodí nebo `startLevel` skončí odmítnutím, shell ukáže chybové okno s tlačítkem „Zkusit znovu“, které zopakuje neúspěšný krok (`create`, nebo `startLevel` téže úrovně).
 - Hra hlásí konec pokusu jednou přes `reportOutcome`: `won` (hvězdy 1–3 a skóre) nebo `lost`. Shell uloží výsledek (`recordWin`), ukáže okno výsledku a pošle události portálu. Další `startLevel` nebo `restart` začne nový pokus.

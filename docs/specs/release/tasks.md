@@ -10,3 +10,4 @@
 - [x] Opravené odkazy na smazanou zástupnou hru (WP6)
 - [ ] Ověřit natáčení WebGL v headless Chromiu na první 3D hře (hra)
 - [ ] Hra: obaly 1920×1080, 800×1200, 800×800 a texty formuláře (hra)
+- [x] `media:covers` (dvě sady obalů), video začíná obalem a je bez kurzoru, `release:check` odmítne Fullscreen API a externí písma

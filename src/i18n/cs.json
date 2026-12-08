@@ -45,6 +45,7 @@
   "on": "Zapnuto",
   "off": "Vypnuto",
   "pause": "Pozastavit",
+  "skipTutorial": "Přeskočit návod",
   "best": "Nejlepší: {best}",
   "coinsEarned": "Získané mince: {coins}",
   "day": "Den {day}",

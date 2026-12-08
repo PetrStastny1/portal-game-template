@@ -6,7 +6,7 @@ Typy: `src/i18n/contract.ts`, popis volání: `docs/plan/API.md`, sekce „Texty
 
 ### R1 Výběr jazyka
 
-`chooseLanguage(saved, browserLanguages)` vrátí uloženou volbu hráče; když žádná není, první jazyk z `browserLanguages`, který hra podporuje (`gameConfig.languages`), porovnaný podle primární části značky bez ohledu na velikost písmen; jinak první jazyk z `gameConfig.languages`. Funkce nesahá na `navigator`.
+`chooseLanguage(saved, browserLanguages)` vrátí uloženou volbu hráče; když žádná není, první jazyk z `browserLanguages`, který hra podporuje (`gameConfig.languages`), porovnaný podle primární části značky bez ohledu na velikost písmen; jinak první jazyk z `gameConfig.languages`. Funkce nesahá na `navigator`. Shell jí jako první jazyk předá `Platform.language` (CrazyGames locale, Poki `getLanguage()`), až pak `navigator.languages`.
 
 - **Scénář:** Uložené `cs` vyhrává nad prohlížečem `['en-US']`. Ověřuje `src/i18n/i18n.test.ts`.
 - **Scénář:** `['de-DE', 'cs-CZ', 'en']` bez uložené volby dá `cs`. Ověřuje `src/i18n/i18n.test.ts`.

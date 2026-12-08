@@ -5,7 +5,7 @@ Copy this file for the game, replace every `<...>` and delete what the portal do
 ## Technical
 
 - **SDK:** the build loads one official script (CrazyGames SDK v3 or the Poki SDK) and waits for `init()`. If the script is blocked, missing, rejected or takes longer than 1.8 s, the game runs without it and saves to the browser.
-- **Ads:** CrazyGames Basic Launch asks for none. Full Launch and Poki show an interstitial between levels (never after a loss or in the first 5 levels, at most one per 3 levels and 3 minutes apart) (the sound is muted and input is locked while it plays) and `<rewarded ad: where, or "none">`.
+- **Ads:** CrazyGames Basic Launch asks for none. Full Launch and Poki show an interstitial between levels (never after a loss or in the first 5 levels; how often an ad appears is up to the portal, the game has no ad timer) (the sound is muted and input is locked while it plays) and `<rewarded ad: where, or "none">`.
 - **Loading and gameplay events:** `loadingStart`/`loadingStop` around the load; `gameplayStart`/`gameplayStop` only while a level waits for the player, not during pause, windows, ads or a hidden tab.
 - **Sound:** muted during ads, in a hidden tab and when the portal asks for it; music and effects can be switched in the settings. The sound starts after the first tap or key press (browser rule).
 - **Saving:** CrazyGames Progress Save (`SDK.data`) when the form option is chosen, otherwise the browser's `localStorage`; Poki uses `localStorage`.

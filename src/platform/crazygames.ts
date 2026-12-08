@@ -23,6 +23,8 @@ export interface CrazyGamesSdk {
   }
   /** Progress Save; every method throws `dataModuleDisabled` until the game's submission enables it. */
   readonly data: KeyValueStore
+  /** `systemInfo.locale` is the field the docs name for choosing the game's language, e.g. `en-US`. */
+  readonly user: { readonly systemInfo: { readonly locale: string } }
   readonly game: {
     loadingStart(): void
     loadingStop(): void
@@ -82,6 +84,7 @@ export function createCrazyGamesPlatform(sdk: CrazyGamesSdk, basicLaunch: boolea
   return {
     ...lifecycle,
     store: progressSave(sdk),
+    language: sdk.user.systemInfo.locale,
     watchPortalMute(listener) {
       let muted = sdk.game.settings.muteAudio
       listener(muted)

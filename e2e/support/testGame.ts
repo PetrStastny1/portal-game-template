@@ -10,6 +10,8 @@ export interface TestGameControl {
   win(stars: Stars, score: number): void
   lose(): void
   requestPause(): void
+  /** The game offers the skip button for a tutorial step; the call log gets `tutorial skipped` when it is pressed. */
+  offerTutorialSkip(): void
 }
 
 export interface TestGameFailures {
@@ -53,6 +55,7 @@ export const testGame: GameDefinition<null> = {
       win,
       lose: () => finish({ kind: 'lost', level }),
       requestPause: () => services.requestPause(),
+      offerTutorialSkip: () => void services.tutorial.offerSkip(() => calls.push('tutorial skipped')),
     }
     calls.push('create')
     if (failures.create) {

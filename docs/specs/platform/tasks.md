@@ -9,3 +9,4 @@
 - [x] Unit testy proti náhradám SDK (WP2)
 - [ ] Zapojení v `src/main.ts` a shellu, e2e portálových pravidel přes `__gameTestPlatform` (WP4)
 - [ ] `release:check` odmítne build s `__gameTestPlatform` (WP6)
+- [x] `Platform.language` z portálu (CrazyGames `systemInfo.locale`, Poki `getLanguage()`)

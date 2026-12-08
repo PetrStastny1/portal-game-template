@@ -82,6 +82,7 @@ export function checkReleaseFolder(folder: string): ReleaseReport {
     if (!textExtensions.has(extname(name))) continue
     const text = readFileSync(file, 'utf8')
     if (text.includes('__gameTest')) report.errors.push(`${name}: contains the development hook __gameTest`)
+    if (/requestFullscreen/i.test(text)) report.errors.push(`${name}: uses the Fullscreen API; the portals provide the full screen button`)
     if (/\/\/[#@]\s*sourceMappingURL=/.test(text)) report.errors.push(`${name}: refers to a source map`)
     for (const problem of pathProblems(text)) report.errors.push(`${name}: ${problem}`)
   }

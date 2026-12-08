@@ -51,6 +51,14 @@ export interface GameServices<GameData> {
    * calls `GameInstance.pause`; the request changes nothing when the game is already paused or no level runs.
    */
   requestPause(): void
+  /**
+   * Portals ask for a tutorial the player can skip. While a tutorial step runs, the game calls `offerSkip`; the
+   * template shows its skip button over the level and calls `onSkip` when the player presses it. The game then ends the
+   * tutorial and remembers that in its own data (`storage`) so later runs start without it. The returned function
+   * withdraws the button when the tutorial ends on its own; the template also withdraws it when the level is left.
+   * A second `offerSkip` replaces the first.
+   */
+  readonly tutorial: { offerSkip(onSkip: () => void): () => void }
   /** The template saves the result, shows the result window and reports it to the portal. */
   reportOutcome(outcome: LevelOutcome): void
 }

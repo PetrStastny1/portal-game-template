@@ -36,6 +36,17 @@ export function actionButton(label: string, run: () => void, primary = false, ic
   return button
 }
 
+/**
+ * The button that offers a reward for watching an ad: the 🎬 icon, so the player knows an ad follows, and the plain
+ * secondary look. Poki forbids a green reward button; the template has no green, a game's palette must not add one.
+ * Always put the plain "continue" action next to it, at least as large.
+ */
+export function rewardedActionButton(label: string, run: () => void): HTMLButtonElement {
+  const button = actionButton(label, run, false, 'rewarded')
+  button.dataset.rewarded = ''
+  return button
+}
+
 interface ModalOptions {
   closeLabel(): string
   /** Everything the window covers: it turns inert, so focus and clicks stay in the window. */
