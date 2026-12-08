@@ -4,6 +4,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
+import { gameConfig } from '../../src/config.ts'
 
 export const limits = {
   maxFiles: 1500,
@@ -58,7 +59,7 @@ function pathProblems(text: string): string[] {
   return [...problems]
 }
 
-export function checkReleaseFolder(folder: string): ReleaseReport {
+export function checkReleaseFolder(folder: string, fullscreenAllowedFiles: readonly string[] = gameConfig.fullscreenAllowedFiles): ReleaseReport {
   const report: ReleaseReport = { folder, files: 0, bytes: 0, errors: [], warnings: [] }
   let isFolder = false
   try {
@@ -82,7 +83,9 @@ export function checkReleaseFolder(folder: string): ReleaseReport {
     if (!textExtensions.has(extname(name))) continue
     const text = readFileSync(file, 'utf8')
     if (text.includes('__gameTest')) report.errors.push(`${name}: contains the development hook __gameTest`)
-    if (/requestFullscreen/i.test(text)) report.errors.push(`${name}: uses the Fullscreen API; the portals provide the full screen button`)
+    if (/requestFullscreen/i.test(text) && !fullscreenAllowedFiles.includes(name)) {
+      report.errors.push(`${name}: mentions the Fullscreen API; the portals provide the full screen button. If a bundled library only contains it, list the file in gameConfig.fullscreenAllowedFiles in src/config.ts`)
+    }
     if (/\/\/[#@]\s*sourceMappingURL=/.test(text)) report.errors.push(`${name}: refers to a source map`)
     for (const problem of pathProblems(text)) report.errors.push(`${name}: ${problem}`)
   }
@@ -104,7 +107,7 @@ export function printReport(report: ReleaseReport): void {
 
 if (import.meta.main) {
   const folders = process.argv.length > 2 ? process.argv.slice(2) : ['dist/crazygames', 'dist/crazygames-full', 'dist/poki']
-  const reports = folders.map(checkReleaseFolder)
+  const reports = folders.map((folder) => checkReleaseFolder(folder))
   for (const report of reports) printReport(report)
   if (reports.some((report) => report.errors.length)) process.exit(1)
 }

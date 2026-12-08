@@ -18,6 +18,11 @@ export const gameConfig = {
     /** No ad while the level just won is this one or lower. */
     afterLevel: 5,
   },
+  /**
+   * Build files (relative to the build folder, e.g. `assets/three-a1b2.js`) that may mention the Fullscreen API
+   * because a bundled library contains it while the game never calls it. `release:check` rejects it everywhere else.
+   */
+  fullscreenAllowedFiles: [] as string[],
   /** Path the GitHub Pages build is served from: `/<repository name>/`. */
   pagesBase: '/portal-game-template/',
 } as const

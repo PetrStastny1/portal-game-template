@@ -42,9 +42,7 @@ export function actionButton(label: string, run: () => void, primary = false, ic
  * Always put the plain "continue" action next to it, at least as large.
  */
 export function rewardedActionButton(label: string, run: () => void): HTMLButtonElement {
-  const button = actionButton(label, run, false, 'rewarded')
-  button.dataset.rewarded = ''
-  return button
+  return actionButton(label, run, false, 'rewarded')
 }
 
 interface ModalOptions {

@@ -46,6 +46,21 @@ test.describe('pause keys', () => {
     await expect(pauseWindow(page)).toBeVisible()
   })
 
+  test('Ctrl+P and P typed into a text field do not pause', async ({ page }) => {
+    await openShell(page, { testGame: true, platform: { ads: false } })
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+    await page.keyboard.press('Control+p')
+    await expect(pauseWindow(page)).toBeHidden()
+    await page.evaluate(() => {
+      const field = document.createElement('input')
+      field.id = 'typing'
+      document.body.append(field)
+      field.focus()
+    })
+    await page.keyboard.press('p')
+    await expect(pauseWindow(page)).toBeHidden()
+  })
+
   test('P does nothing in the other windows, Space does nothing outside a level', async ({ page }) => {
     await openShell(page, { ...returning, platform: { ads: false } })
     await page.keyboard.press('Space')
@@ -69,6 +84,21 @@ test('the game can offer a tutorial skip, the player skips it once and the butto
   await skip.click()
   await expect(skip).toBeHidden()
   expect(await testGameCalls(page)).toContain('tutorial skipped')
+})
+
+test('a tutorial skip goes away when the level ends or restarts', async ({ page }) => {
+  await openShell(page, { testGame: true, platform: { ads: false } })
+  const skip = page.getByRole('button', { name: 'Skip tutorial' })
+  await page.evaluate(() => window.__testGame!.offerTutorialSkip())
+  await expect(skip).toBeVisible()
+  await page.evaluate(() => window.__testGame!.lose())
+  await expect(skip).toBeHidden()
+  await page.getByRole('dialog', { name: 'Level failed' }).getByRole('button', { name: 'Try again' }).click()
+  await page.evaluate(() => window.__testGame!.offerTutorialSkip())
+  await expect(skip).toBeVisible()
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await pauseWindow(page).getByRole('button', { name: 'Restart' }).click()
+  await expect(skip).toBeHidden()
 })
 
 test('a tutorial skip does not stay on the screen after the level is left', async ({ page }) => {

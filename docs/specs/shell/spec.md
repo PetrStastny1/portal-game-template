@@ -40,7 +40,7 @@ Hudba, zvukové efekty, vibrace (jen když `haptics.supported`) a jazyk (en/cs).
 
 ### R6 Pauza
 
-Pauzu otevře tlačítko nad hrou, klávesy P, mezerník a Esc (Esc nestačí samotný: na CrazyGames ukončuje celou obrazovku, Poki chce Esc nebo mezerník), skrytá karta a `requestPause` hry, jen když běží neukončená úroveň a není otevřené jiné okno ani reklama. Pauza hru zastaví (`pause`) a zastaví gameplay u portálu. Nabízí pokračovat (i P, Esc a křížek; mezerník stiskne tlačítko, které má fokus, a jinak pauzu neotevírá ani nezavírá; držená klávesa se neopakuje), začít znovu, nastavení a výběr úrovní. Opuštění neukončené úrovně se hlásí jako `level_exit`.
+Pauzu otevře tlačítko nad hrou, klávesy P, mezerník a Esc (Esc nestačí samotný: na CrazyGames ukončuje celou obrazovku, Poki chce Esc nebo mezerník), skrytá karta a `requestPause` hry, jen když běží neukončená úroveň a není otevřené jiné okno ani reklama. Pauza hru zastaví (`pause`) a zastaví gameplay u portálu. Nabízí pokračovat (i P, Esc a křížek; mezerník stiskne tlačítko, které má fokus, a jinak pauzu neotevírá ani nezavírá; držená klávesa se neopakuje; kombinace s Ctrl/Cmd/Alt a P psané do textového pole pauzu neovládají), začít znovu, nastavení a výběr úrovní. Opuštění neukončené úrovně se hlásí jako `level_exit`.
 
 - **Scénář:** `gameplay stops for the pause, the game asking for it, a hidden tab and the menus` (`e2e/portal.spec.ts`), `the pause restarts the level, opens the settings and leads to the level select` (`e2e/screens.spec.ts`), `pause keys` (`e2e/portal-rules.spec.ts`).
 
@@ -64,7 +64,7 @@ Interstitial jen při přechodu na další úroveň z okna výsledku (nikdy po p
 
 ### R15 Přeskočitelný návod, bez vlastní celé obrazovky, 16:9
 
-Portály chtějí návod přímo ve hře a přeskočitelný. Hra zavolá `services.tutorial.offerSkip(onSkip)`; shell nad úrovní ukáže ikonové tlačítko „Skip tutorial“ (vpravo nahoře) a po stisknutí zavolá `onSkip` a tlačítko schová. Tlačítko zmizí i při opuštění úrovně. Že hráč návod přeskočil, si hra pamatuje ve vlastních datech (`storage`). Shell nemá tlačítko celé obrazovky a nikdy nevolá Fullscreen API: dává ho portál (`release:check` takový build odmítne). Shell se vejde bez rolování a bez ovládacích prvků mimo okno na velikostech Poki 640×360, 836×470 a 1031×580.
+Portály chtějí návod přímo ve hře a přeskočitelný. Hra zavolá `services.tutorial.offerSkip(onSkip)`; shell nad úrovní ukáže ikonové tlačítko „Skip tutorial“ (vpravo nahoře) a po stisknutí zavolá `onSkip` a tlačítko schová. Tlačítko zmizí i při opuštění úrovně, jejím konci a restartu. Že hráč návod přeskočil, si hra pamatuje ve vlastních datech (`storage`). Shell nemá tlačítko celé obrazovky a nikdy nevolá Fullscreen API: dává ho portál (`release:check` takový build odmítne). Shell se vejde bez rolování a bez ovládacích prvků mimo okno na velikostech Poki 640×360, 836×470 a 1031×580.
 
 - **Scénář:** `the game can offer a tutorial skip …`, `a tutorial skip does not stay on the screen after the level is left`, `the shell has no full screen button and never asks for full screen`, `at the Poki size … the screens and windows fit without scrolling` (`e2e/portal-rules.spec.ts`).
 

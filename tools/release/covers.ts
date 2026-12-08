@@ -54,7 +54,11 @@ if (import.meta.main) {
     console.error('Usage: npm run media:covers -- --art <png|jpg|webp|svg file with the artwork, without text> [--focus <x>,<y>]')
     process.exit(2)
   }
-  const [x = '50', y = '50'] = (flag('--focus') ?? '').split(',')
+  const [x = 50, y = 50] = (flag('--focus')?.split(',') ?? []).map(Number)
+  if (![x, y].every((percent) => Number.isFinite(percent) && percent >= 0 && percent <= 100)) {
+    console.error('--focus needs two numbers from 0 to 100, for example --focus 70,40')
+    process.exit(2)
+  }
   const artUrl = `data:${mime};base64,${readFileSync(art).toString('base64')}`
   const browser = await chromium.launch()
   try {
@@ -62,7 +66,7 @@ if (import.meta.main) {
       const folder = `release/media/${size.portal}`
       mkdirSync(folder, { recursive: true })
       const page = await browser.newPage({ viewport: { width: size.width, height: size.height } })
-      await page.setContent(coverHtml(size, artUrl, gameConfig.name, `${Number(x)}% ${Number(y)}%`))
+      await page.setContent(coverHtml(size, artUrl, gameConfig.name, `${x}% ${y}%`))
       const file = `${folder}/${gameConfig.id}-cover-${size.width}x${size.height}.png`
       await page.screenshot({ path: file })
       await page.close()

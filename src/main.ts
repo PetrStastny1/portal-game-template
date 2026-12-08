@@ -310,6 +310,7 @@ async function openLevel(level: number): Promise<void> {
 function restartLevel(): void {
   if (currentLevel === undefined) return
   attemptId++
+  withdrawSkip()
   platform.record({ type: 'level_restart', level: currentLevel })
   gameplay.newAttempt()
   attemptOpen = true
@@ -377,6 +378,7 @@ function applyTexts(): void {
 
 function finishAttempt(outcome: LevelOutcome): void {
   attemptOpen = false
+  withdrawSkip()
   const attempt = attemptId
   const { level } = outcome
   const durationMs = Math.round(gameplay.duration())
@@ -479,10 +481,15 @@ document.addEventListener('click', (event) => {
 
 // Pause keys: P and Space, plus Escape. Escape alone is not enough: CrazyGames ends full screen with it, Poki asks for
 // Escape or Space. Space leaves a focused control alone, since there it presses the button.
-const textTargets = 'input, select, textarea, button, a[href]'
+const typingTargets = 'input, select, textarea, [contenteditable]'
+const pressableTargets = `${typingTargets}, button, a[href]`
 function isPauseKey(event: KeyboardEvent): boolean {
-  if (event.code === 'KeyP' || event.key === 'Escape') return true
-  return event.code === 'Space' && !(event.target instanceof Element && event.target.closest(textTargets))
+  if (event.key === 'Escape') return true
+  // Ctrl/Cmd/Alt combinations belong to the browser (Ctrl+P prints).
+  if (event.ctrlKey || event.metaKey || event.altKey) return false
+  const target = event.target instanceof Element ? event.target : null
+  if (event.code === 'KeyP') return !target?.closest(typingTargets)
+  return event.code === 'Space' && !target?.closest(pressableTargets)
 }
 
 document.addEventListener('keydown', (event) => {
