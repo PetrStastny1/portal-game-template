@@ -51,9 +51,14 @@ export function createModal(options: ModalOptions): Modal {
   sheet.setAttribute('aria-labelledby', 'window-title')
   sheet.tabIndex = -1
   element.append(sheet)
-  // A click on the dimmed area around the window, not inside it.
+  // A click on the dimmed area around the window, not inside it; a drag that starts inside
+  // the window and ends outside it is not a click outside.
+  let pressedOutside = false
+  element.addEventListener('pointerdown', (event) => {
+    pressedOutside = event.target === element
+  })
   element.addEventListener('click', (event) => {
-    if (event.target === element) content?.dismiss?.()
+    if (event.target === element && pressedOutside) content?.dismiss?.()
   })
 
   let build: (() => WindowContent) | undefined
