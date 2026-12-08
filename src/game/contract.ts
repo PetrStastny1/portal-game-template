@@ -104,7 +104,8 @@ export interface GameDefinition<GameData> {
   /** `host` is empty, attached to the document and already has its size. */
   create(host: HTMLElement, services: GameServices<GameData>): GameInstance
   /**
-   * Optional: draws the title screen's scene. Called once, the first time the title screen shows, with an empty host
+   * Optional: draws the title screen's scene. Called once, the first time the title screen shows (after the screen is shown and usable; when it throws, the error
+   * propagates from the title's `show`, the screen stays usable and the next show tries again), with an empty host
    * that fills the screen behind the title. Without it the title shows the backdrop pictures. With
    * `prefers-reduced-motion` the template still resumes the scene: the game reads `prefersReducedMotion` and draws a
    * still picture instead of moving.

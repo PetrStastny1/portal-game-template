@@ -39,6 +39,17 @@ test("the game's title scene runs only while the title screen is visible, and Pl
   await expect.poll(async () => (await testGameCalls(page)).filter((call) => call === 'titleScene.resume').length).toBe(2)
 })
 
+test('on a short landscape phone Play, Levels and Settings stay inside the window', async ({ page }) => {
+  for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {
+    await page.setViewportSize(size)
+    await openShell(page, returning)
+    for (const name of ['Play', 'Levels', 'Settings']) {
+      const box = await page.getByRole('button', { name }).boundingBox()
+      expect(box && box.y >= 0 && box.y + box.height <= size.height && box.x >= 0 && box.x + box.width <= size.width, `${name} at ${size.width}x${size.height}`).toBe(true)
+    }
+  }
+})
+
 test('settings switch the sound and vibration and change the language at once', async ({ page }) => {
   await openShell(page, returning)
   await page.getByRole('button', { name: 'Settings' }).click()

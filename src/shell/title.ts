@@ -97,6 +97,8 @@ export function createTitle(options: TitleOptions): Title {
       scene = options.createScene(sceneHost)
       const fit = () => {
         const { width, height } = sceneHost.getBoundingClientRect()
+        // Hidden screen: the box is empty, and the scene is paused.
+        if (width === 0 || height === 0) return
         const viewport: Viewport = { width, height, pixelRatio: devicePixelRatio }
         scene?.resize(viewport)
       }
@@ -116,8 +118,9 @@ export function createTitle(options: TitleOptions): Title {
       state = next
       render()
       element.hidden = false
-      showScene()
       if (keyboardInUse()) play.focus()
+      // Last, so an error thrown by the game's scene leaves the title screen shown and usable.
+      showScene()
     },
     hide() {
       element.hidden = true

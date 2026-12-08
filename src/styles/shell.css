@@ -372,8 +372,7 @@ button {
     'coins . settings'
     'name name name'
     'play play play'
-    'levels levels levels'
-    'notice notice notice';
+    'levels levels levels';
   align-items: center;
   justify-items: center;
   row-gap: var(--space-6);
@@ -430,7 +429,28 @@ button {
 }
 
 .title-sheet .notice {
-  grid-area: notice;
+  grid-column: 1 / -1;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .title-sheet {
+    row-gap: var(--space-2);
+  }
+
+  .title-name {
+    padding-block: 0;
+    font-size: var(--text-title-1);
+  }
+
+  .title-sheet .play {
+    min-height: calc(var(--hit-target) * 1.25);
+    font-size: var(--text-title-2);
+  }
+
+  .title-sheet .play .icon {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 /* Windows */
