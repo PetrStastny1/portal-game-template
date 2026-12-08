@@ -1,0 +1,754 @@
+/* Screens and windows of the shell. Values come only from tokens.css. */
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--label);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), opacity var(--duration-fast) var(--ease);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--fill-strong);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* A panel over the backdrop: the only translucent surface of the shell. */
+.sheet {
+  box-sizing: border-box;
+  width: min(100%, var(--sheet-max-width));
+  max-height: 100%;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--material-sheet);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+/* Level select */
+
+.level-select .sheet {
+  /* Height of everything around the grid, so the tiles can size themselves to what the window leaves. */
+  --chrome: calc(var(--screen-inset-block) + 2 * var(--space-6) + 2 * var(--hit-target) + 2 * var(--space-4));
+  --columns: 5;
+  --gap: var(--space-3);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'back title stars'
+    'pager pager pager'
+    'grid grid grid';
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-4);
+}
+
+.level-select .back {
+  grid-area: back;
+}
+
+.sheet-title {
+  grid-area: title;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-bold);
+}
+
+.total-stars {
+  grid-area: stars;
+}
+
+/* A rounded label for a number: stars, coins, score. */
+.capsule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline: var(--space-3);
+  min-height: var(--hit-target);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.capsule .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.capsule .icon-coins {
+  color: var(--coin);
+}
+
+.total-stars .icon {
+  width: 20px;
+  height: 20px;
+  fill: var(--star);
+  stroke: var(--star);
+}
+
+.world-pager {
+  grid-area: pager;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.world-heading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.world-title {
+  font-size: var(--text-title-3);
+  font-weight: var(--weight-semibold);
+}
+
+.page-dots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.page-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--fill-strong);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.page-dots span.current {
+  background: var(--label);
+}
+
+.level-grid {
+  --rows: round(up, var(--tiles) / var(--columns), 1);
+  --tile: min(
+    var(--tile-max),
+    (100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns),
+    (100dvh - var(--chrome) - (var(--rows) - 1) * var(--gap)) / var(--rows)
+  );
+  grid-area: grid;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--tile));
+  grid-auto-rows: var(--tile);
+  gap: var(--gap);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-grid.turning {
+  animation: turn-page var(--duration) var(--ease);
+}
+
+@keyframes turn-page {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+.level-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 12% 0 14%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--separator);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+.level-tile:active:not([aria-disabled]) {
+  transform: scale(0.96);
+}
+
+.level-number {
+  font-size: calc(var(--tile) * 0.34);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.tile-stars .icon {
+  width: calc(var(--tile) * 0.17);
+  height: calc(var(--tile) * 0.17);
+  fill: var(--star-empty);
+  stroke: none;
+}
+
+.tile-stars .icon.earned {
+  fill: var(--star);
+}
+
+.level-tile[data-state='next'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: none;
+}
+
+.level-tile[data-state='next'] .tile-stars .icon {
+  fill: var(--star-empty-on-accent);
+}
+
+.level-tile[data-state='next']:focus-visible {
+  outline-color: var(--label);
+}
+
+.level-tile[data-state='locked'] {
+  background: var(--fill);
+  box-shadow: none;
+  color: var(--label-tertiary);
+  cursor: default;
+}
+
+.level-tile[data-state='locked'] .level-number {
+  font-size: calc(var(--tile) * 0.24);
+  font-weight: var(--weight-medium);
+}
+
+.level-tile[data-state='locked'] .icon-lock {
+  width: calc(var(--tile) * 0.2);
+  height: calc(var(--tile) * 0.2);
+}
+
+@media (hover: hover) {
+  .level-tile:not([aria-disabled]):hover {
+    background: color-mix(in srgb, var(--surface) 92%, var(--label));
+  }
+
+  .level-tile[data-state='next']:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--label));
+  }
+}
+
+/* Phones on their side: one header row and a wide grid, so the tiles keep their size in the short window. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .level-select .sheet {
+    --chrome: calc(var(--screen-inset-block) + 2 * var(--space-4) + var(--hit-target) + var(--space-3));
+    --columns: 10;
+    --gap: var(--space-2);
+    width: min(100%, var(--sheet-max-width-wide));
+    padding: var(--space-4);
+    grid-template-areas:
+      'back pager stars'
+      'grid grid grid';
+    row-gap: var(--space-3);
+  }
+
+  .world-pager {
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    gap: var(--space-6);
+  }
+
+  .level-select .sheet-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Buttons with text: one primary action per screen, the others grey */
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--hit-target);
+  padding: var(--space-3) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+.action.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.action.primary:focus-visible {
+  outline-color: var(--label);
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: var(--fill-strong);
+  }
+
+  .action.primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--label));
+  }
+}
+
+.notice {
+  margin: 0;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  text-align: center;
+}
+
+/* A round button floating over the game: it carries its own panel, since any game may be under it. */
+.icon-button.floating {
+  background: var(--material-sheet);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+.hud-pause {
+  position: absolute;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  left: max(var(--space-3), env(safe-area-inset-left));
+}
+
+/* Title screen: the game's scene (or the backdrop) fills the screen; the title and the buttons lie directly on it. */
+
+.title-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.title-sheet {
+  position: relative;
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'coins . settings'
+    'name name name'
+    'play play play'
+    'levels levels levels';
+  align-items: center;
+  justify-items: center;
+  row-gap: var(--space-6);
+  padding: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.title-sheet .coins {
+  grid-area: coins;
+  justify-self: start;
+  background: var(--material-sheet);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+.title-sheet .settings {
+  grid-area: settings;
+  justify-self: end;
+}
+
+.title-name {
+  grid-area: name;
+  margin: 0;
+  padding-block: var(--space-6);
+  font-size: calc(var(--text-large-title) * 1.5);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Play is by far the largest element of the screen. */
+.title-sheet .play {
+  grid-area: play;
+  width: 100%;
+  min-height: calc(var(--hit-target) * 2);
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: calc(var(--text-title-1) * 1.25);
+  font-weight: var(--weight-bold);
+}
+
+.title-sheet .play .icon {
+  width: 36px;
+  height: 36px;
+  fill: currentColor;
+}
+
+.title-sheet .levels {
+  grid-area: levels;
+}
+
+.title-sheet .notice {
+  grid-column: 1 / -1;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .title-sheet {
+    row-gap: var(--space-2);
+  }
+
+  .title-name {
+    padding-block: 0;
+    font-size: var(--text-title-1);
+  }
+
+  .title-sheet .play {
+    min-height: calc(var(--hit-target) * 1.25);
+    font-size: var(--text-title-2);
+  }
+
+  .title-sheet .play .icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Windows */
+
+.modal {
+  background: var(--scrim);
+  animation: fade-in var(--duration) var(--ease);
+}
+
+.window {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, var(--sheet-max-width-narrow));
+  overflow-y: auto;
+  outline: none;
+  animation: rise var(--duration) var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+.window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--hit-target);
+}
+
+.window-title {
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-bold);
+}
+
+.window-body {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+
+.window-body:empty,
+.window-actions:empty {
+  display: none;
+}
+
+.window-text {
+  margin: 0;
+  color: var(--label-secondary);
+  text-align: center;
+}
+
+.window-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Result */
+
+.result-stars {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.result-stars .icon {
+  width: 56px;
+  height: 56px;
+  fill: var(--star-empty);
+  stroke: none;
+}
+
+.result-stars .icon.earned {
+  fill: var(--star);
+  stroke: var(--star-outline);
+  stroke-width: 1.5;
+  animation: pop var(--duration) var(--ease) backwards;
+  animation-delay: calc(var(--order) * 120ms);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-stars .icon.earned {
+    animation: none;
+  }
+}
+
+.result-scores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.result-scores .capsule {
+  margin: 0;
+}
+
+/* Settings */
+
+.setting-list {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--hit-target);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--hit-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: var(--radius-full);
+  background: var(--fill-strong);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: 0 0 0 0.5px var(--separator);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.switch[aria-checked='true'] .switch-track {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true'] .switch-track::after {
+  transform: translateX(20px);
+}
+
+.select {
+  min-height: var(--hit-target);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Daily reward */
+
+.daily-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-day {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--separator);
+  font-size: var(--text-footnote);
+}
+
+/* Day 7 is the big one and takes the rest of the second row. */
+.daily-day:last-child {
+  grid-column: span 2;
+}
+
+.daily-day .icon {
+  color: var(--coin);
+}
+
+.daily-name {
+  color: var(--label-secondary);
+}
+
+.daily-coins {
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-day[data-state='claimed'] {
+  background: var(--fill);
+  box-shadow: none;
+}
+
+.daily-day[data-state='claimed'] .icon {
+  color: var(--label-secondary);
+}
+
+.daily-day[data-state='today'] {
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Phones on their side: windows put their content and their buttons side by side, so the main action stays in
+   view without scrolling. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .window {
+    width: min(100%, var(--sheet-max-width));
+    padding: var(--space-4);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    grid-template-areas:
+      'header header'
+      'body actions';
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .window:has(.window-body:empty) {
+    width: min(100%, var(--sheet-max-width-narrow));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'actions';
+  }
+
+  .window:has(.window-actions:empty) {
+    width: min(100%, var(--sheet-max-width-narrow));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'body';
+  }
+
+  .window-header {
+    grid-area: header;
+  }
+
+  .window-body {
+    grid-area: body;
+    gap: var(--space-3);
+  }
+
+  .window-actions {
+    grid-area: actions;
+  }
+
+  .daily-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .daily-day:last-child {
+    grid-column: auto;
+  }
+
+  .result-stars .icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .title-name {
+    padding-block: var(--space-2);
+    font-size: var(--text-large-title);
+  }
+}
