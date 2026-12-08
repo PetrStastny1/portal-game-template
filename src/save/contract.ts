@@ -109,3 +109,13 @@ export interface SaveOptions<GameData> {
 
 /** The coins of days 1–7 of the daily reward row. */
 export const dailyRewardCoins = [10, 15, 20, 25, 30, 40, 100] as const
+
+declare global {
+  interface Window {
+    /**
+     * Development builds only: an e2e test sets this `YYYY-MM-DD` before the page loads to fix today's local date for
+     * the daily reward and `firstVisit`. Production builds never read it.
+     */
+    __gameTestToday?: LocalDate
+  }
+}

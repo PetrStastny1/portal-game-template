@@ -80,3 +80,13 @@ export interface GameDefinition<GameData> {
   /** `host` is empty, attached to the document and already has its size. */
   create(host: HTMLElement, services: GameServices<GameData>): GameInstance
 }
+
+declare global {
+  interface Window {
+    /**
+     * Development builds only: an e2e test sets this before the page loads to make the level select show this many
+     * levels (for example 120) with the current game. Production builds never read it.
+     */
+    __gameTestLevelCount?: number
+  }
+}
