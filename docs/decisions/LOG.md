@@ -36,3 +36,7 @@
 | 2026-12-08 | `release:package` | Vytvoří složku `release/<hra>-<cíl>-<datum>-<commit>[-dirty]/`, existující nepřepíše | Složka (ne ZIP) podle zadání; jasně dohledatelný commit | manažer | ne |
 | 2026-12-08 | Limit velikosti v `release:check` | Chyba nad 50 MB celkové velikosti, varování nad 20 MB | Konzervativnější než CrazyGames (50 MB počáteční stažení, 250 MB celkem); 3D hra s velkými modely může potřebovat úpravu | manažer | ano |
 | 2026-12-08 | Délka preview videa | Cíl ~15,6 s (rozmezí 15–20 s hlídá ffprobe), začíná 0,3 s po otevření hratelné úrovně, kratší řešení se opakuje/pokračuje další úrovní | Zadání 15–20 s, začít rovnou ve hře | manažer | ne |
+| 2026-12-08 | Ověření úrovní v `npm test` | `npm test` ověřuje jen dodané úrovně (`levels.json`); shodu s generátorem kontroluje samostatný `npm run levels:check` | Regenerace 100+ úrovní při každém testu by trvala minuty (podnět z návrhu první hry) | manažer | ne |
+| 2026-12-08 | Souběh karet | Každá změna profilu se aplikuje na aktuálně uložený profil | Druhá karta nesmí přepsat postup první | manažer | ne |
+| 2026-12-08 | Odemčení po rozšíření hry | Odemčená úroveň = min(max(uložená, nejvyšší vyhraná + 1), počet úrovní) | Hra může po vydání přidat úrovně | manažer | ne |
+| 2026-12-08 | CrazyGames přihlášení během hry | Bez změny kódu: SDK při přihlášení/odhlášení stránku znovu načte (dokumentace sdk/user) | Ověřeno jen v dokumentaci, ne naživo | manažer | ano |
