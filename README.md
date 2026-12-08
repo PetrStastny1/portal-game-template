@@ -61,7 +61,7 @@ With `PORT` set, Vite fails instead of moving to another port, so parallel copie
 
 ## Portal builds
 
-Each portal target is a FOLDER with `index.html` in its root and relative paths only (CrazyGames does not take a ZIP). `npm run build` writes to `dist/` and empties it, so it must run before the portal builds, which write to `dist/<target>/` and empty only their own folder. `build:all` and CI keep this order. `release:check` then fails with a clear message on: missing `index.html`, absolute paths or addresses other than the official SDK scripts, more than 1 500 files, more than 50 MB (warning above 20 MB), `__gameTest` hooks, `sounds.html` and source maps. `release:package` builds one target, copies it to `release/` and runs the same check.
+Each portal target is a FOLDER with `index.html` in its root and relative paths only (CrazyGames does not take a ZIP). `npm run build` writes to `dist/` and empties it, so it must run before the portal builds, which write to `dist/<target>/` and empty only their own folder. `build:all` and CI keep this order. `release:check` then fails with a clear message on: missing `index.html`, absolute paths (in HTML, CSS, JS, SVG, JSON and web manifests, every `srcset` candidate included) or addresses other than the official SDK scripts, more than 1 500 files, more than 50 MB (warning above 20 MB), `__gameTest` hooks, `sounds.html` and source maps. `release:package` builds one target, copies it to `release/` and runs the same check.
 
 ## Preview videos and screenshots
 

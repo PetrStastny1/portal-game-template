@@ -14,7 +14,7 @@ export const limits = {
 /** Hosts a portal build may load from: the official SDK scripts, plus XML namespaces that are never fetched. */
 const allowedHosts = ['sdk.crazygames.com', 'game-cdn.poki.com', 'www.w3.org']
 
-const textExtensions = new Set(['.html', '.css', '.js', '.mjs'])
+const textExtensions = new Set(['.html', '.css', '.js', '.mjs', '.svg', '.json', '.webmanifest'])
 const assetExtensions = 'js|mjs|css|html|json|png|jpe?g|webp|avif|gif|svg|ico|mp3|ogg|wav|m4a|mp4|webm|woff2?|ttf|otf|wasm|glb|gltf|bin'
 
 export interface ReleaseReport {
@@ -31,10 +31,22 @@ function listFiles(folder: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name))
 }
 
-/** Absolute paths and foreign hosts in one text file: `/x.png`, `url(/x)`, `src="/x"`, `https://…`. */
+const isAbsolutePath = (path: string) => path.startsWith('/') && !path.startsWith('//')
+
+/**
+ * Absolute paths and foreign hosts in one text file: `/x.png`, `url(/x)`, `src="/x"` (also `xlink:href` in SVG),
+ * every candidate of `srcset="a.png 1x, /b.png 2x"`, `"src": "/x"` or `"start_url": "/"` in a manifest, `https://…`.
+ */
 function pathProblems(text: string): string[] {
   const problems = new Set<string>()
   for (const match of text.matchAll(/\b(?:src|href|action|poster|data)\s*=\s*["'](\/(?!\/)[^"']*)["']/g)) problems.add(`absolute path ${match[1]}`)
+  for (const match of text.matchAll(/\b(?:srcset|imagesrcset)\s*=\s*(["'])(.*?)\1/gs)) {
+    for (const candidate of match[2].split(',')) {
+      const url = candidate.trim().split(/\s+/)[0]
+      if (isAbsolutePath(url)) problems.add(`absolute path ${url}`)
+    }
+  }
+  for (const match of text.matchAll(/"(?:src|href|url|start_url|scope|action)"\s*:\s*"(\/(?!\/)[^"]*)"/g)) problems.add(`absolute path ${match[1]}`)
   for (const match of text.matchAll(/url\(\s*["']?(\/(?!\/)[^"')\s]*)/g)) problems.add(`absolute path ${match[1]}`)
   for (const match of text.matchAll(new RegExp(`["'\`](/[\\w@.~-][\\w@.~/-]*\\.(?:${assetExtensions}))(?:\\?[^"'\`]*)?["'\`]`, 'g'))) {
     problems.add(`absolute path ${match[1]}`)
