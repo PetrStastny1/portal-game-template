@@ -56,7 +56,7 @@ export function createSave<GameData>(options: SaveOptions<GameData>): SaveServic
 
   let profile = stored?.kind === 'found' ? stored.profile : defaultProfile(options.codec, options.today)
   // Only a store that could be read and holds no newer profile is ever written.
-  const writable = stored !== undefined && stored.kind !== 'newer'
+  let writable = stored !== undefined && stored.kind !== 'newer'
   let persistent = writable
 
   function save(next: Profile<GameData>): void {
@@ -66,6 +66,28 @@ export function createSave<GameData>(options: SaveOptions<GameData>): SaveServic
       store.setItem(profileKey, JSON.stringify(next))
       persistent = true
     } catch {
+      persistent = false
+    }
+  }
+
+  /**
+   * Another tab of the same game writes to the same store, so every change starts from the stored profile rather
+   * than from this tab's copy. After a failed write the store lacks this tab's last changes, so the copy in memory
+   * stays the base until a write succeeds again.
+   */
+  function refresh(): void {
+    if (!writable || !persistent) return
+    let latest: StoredProfile<GameData>
+    try {
+      latest = readProfile(store, options)
+    } catch {
+      // Storage blocked since the start: keep the copy in memory, the next write reports `persistent`.
+      return
+    }
+    if (latest.kind === 'found') profile = latest.profile
+    else if (latest.kind === 'newer') {
+      // A newer build in another tab took over the profile; this one must not overwrite it.
+      writable = false
       persistent = false
     }
   }
@@ -97,10 +119,12 @@ export function createSave<GameData>(options: SaveOptions<GameData>): SaveServic
     fresh: stored === undefined || stored.kind === 'missing',
 
     updateSettings(change) {
+      refresh()
       save({ ...profile, settings: { ...profile.settings, ...change } })
     },
 
     recordWin({ level, stars, score }) {
+      refresh()
       const previous = profile.results[level]
       const better = options.betterScore === 'lower' ? Math.min : Math.max
       const record = previous
@@ -114,12 +138,14 @@ export function createSave<GameData>(options: SaveOptions<GameData>): SaveServic
     },
 
     addCoins(amount) {
+      refresh()
       save({ ...profile, coins: profile.coins + amount })
     },
 
     dailyOffer,
 
     claimDaily(today, multiplier) {
+      refresh()
       const offer = dailyOffer(today)
       if (!offer.claimable) return 0
       const coins = offer.coins * multiplier
@@ -128,6 +154,7 @@ export function createSave<GameData>(options: SaveOptions<GameData>): SaveServic
     },
 
     setGameData(data) {
+      refresh()
       save({ ...profile, game: data })
     },
   }

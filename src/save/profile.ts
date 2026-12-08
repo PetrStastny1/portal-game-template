@@ -94,11 +94,15 @@ function repair<GameData>(stored: Record<string, unknown>, options: ReadOptions<
   const unlocked = Number.isSafeInteger(stored.unlockedLevel) && (stored.unlockedLevel as number) >= 1
     ? (stored.unlockedLevel as number)
     : 1
+  const results = readResults(stored.results)
+  // The stored value was capped by the level count of the build that saved it; a won level unlocks the next one again
+  // once an update adds levels above it.
+  const highestWon = Math.max(0, ...Object.keys(results).map(Number))
   const profile: Profile<GameData> = {
     version: profileVersion,
     settings: readSettings(stored.settings),
-    results: readResults(stored.results),
-    unlockedLevel: Math.min(unlocked, options.levelCount),
+    results,
+    unlockedLevel: Math.min(Math.max(unlocked, highestWon + 1), options.levelCount),
     coins: isCount(stored.coins) ? stored.coins : 0,
     game: options.codec.parse(stored.game),
   }

@@ -6,3 +6,4 @@
 - [x] `createSave`: zápis při každé změně, `persistent`, `fresh`, výsledky a odemčení, mince, denní odměna (WP2)
 - [x] Unit testy přes `createSave` nad náhradou `localStorage` a portálového úložiště (WP2)
 - [ ] Zapojení v `src/main.ts` (`portalStore` z `Platform.store`, `betterScore`, `levelCount`, `today` včetně `__gameTestToday`), herní služba `storage`, okno denní odměny (WP4)
+- [x] Odemčení po přidání úrovní, změny nad aktuálně uloženým profilem (víc karet), přihlášení na CrazyGames ověřené v dokumentaci (opravy po kontrole celku)
