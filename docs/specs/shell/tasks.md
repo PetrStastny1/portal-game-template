@@ -8,4 +8,4 @@
 - [x] `__gameTestControl` nad shellem
 - [x] E2E obrazovek a portálových pravidel nad testovací hrou a zaznamenávající platformou (Chromium + WebKit)
 - [x] Podmínky schválení: zámek a `aria-disabled`, hvězdy na panelu s obrysem, tečky jen ukazatel, kontrola kontrastu v `docs/design/README.md`, snímky v `docs/design/approved/`
-- [x] Ověření s ukázkovou hrou (WP5) po sloučení `release/portal-game-template-v1`
+- [x] Ověření s ukázkovou hrou (WP5) po sloučení `release/portal-game-template-v1`: celé e2e (včetně `smoke` a `demo` nad skutečnou hrou) a průchod úroveň → `playSolution` → výsledek → znovu → pauza → výběr úrovní → úroveň v Chromiu a WebKitu na 1366×768 a 390×844

@@ -190,7 +190,10 @@ export function createLevelSelect(options: LevelSelectOptions): LevelSelect {
     previous.setAttribute('aria-label', text('previousPage'))
     next.setAttribute('aria-label', text('nextPage'))
     title.textContent = text('selectLevel')
-    const earned = Object.values(progress.results).reduce((sum, record) => sum + record.stars, 0)
+    // Stored results may hold levels beyond this game's count (the contract allows 1–100).
+    const earned = Object.entries(progress.results)
+      .filter(([level]) => Number(level) <= levelCount)
+      .reduce((sum, [, record]) => sum + record.stars, 0)
     totalStarsCount.textContent = String(earned)
     totalStars.setAttribute('aria-label', text('stars', { stars: earned }))
     showWorld(world)

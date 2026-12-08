@@ -2,7 +2,7 @@
 // game is the contract-only test game and the platform records every call (e2e/support/shell.ts).
 
 import type { Page } from '@playwright/test'
-import { audible, expect, openShell, platformEvents, platformSignals, profileKey, setTabHidden, test, testGameCalls } from './support/shell.ts'
+import { audible, expect, openShell, platformEvents, platformSignals, profile, profileKey, setTabHidden, test, testGameCalls } from './support/shell.ts'
 
 test.use({ locale: 'en-US' })
 
@@ -62,6 +62,28 @@ test('gameplay stops for the pause, the game asking for it, a hidden tab and the
   expect((await events(page)).at(-1)).toEqual({ type: 'level_exit', level: 1 })
   const signals = await platformSignals(page)
   expect(signals.filter((entry, index) => entry === signals[index - 1])).toEqual([])
+})
+
+test('a tab hidden from the start holds gameplay and the sound until it is shown', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
+  })
+  await openShell(page, { testGame: true, platform: { ads: false } })
+  await expect.poll(() => testGameCalls(page)).toContain('startLevel 1')
+  await expect.poll(() => platformSignals(page)).toEqual(['loadingStart', 'loadingStop'])
+  expect((await testGameCalls(page)).filter((call) => call === 'pause' || call === 'resume')).toEqual(['pause'])
+  // A gesture unlocks the sound, which stays silent while the tab is hidden.
+  await page.locator('.game-host').click()
+  await expect.poll(() => page.evaluate(() => window.__audioTargets?.length ?? 0)).toBeGreaterThan(0)
+  expect(await audible(page)).toBe(false)
+
+  await setTabHidden(page, false)
+  expect(await platformSignals(page)).toEqual(['loadingStart', 'loadingStop', 'gameplayStart'])
+  expect((await testGameCalls(page)).at(-1)).toBe('resume')
+  await expect.poll(() => audible(page)).toBe(true)
+  // The player never saw the level running, so no pause window waits for them.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('the level duration leaves out the pause', async ({ page }) => {
@@ -146,6 +168,15 @@ test('a game started while the portal mutes stays silent after the first gesture
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect.poll(() => page.evaluate(() => window.__audioTargets?.length ?? 0)).toBeGreaterThan(0)
   expect(await audible(page)).toBe(false)
+})
+
+test('completion counts only the game\'s own levels', async ({ page }) => {
+  const stored = profile({ results: { 2: { stars: 3, best: 5 }, 50: { stars: 3, best: 5 } }, unlockedLevel: 3 })
+  await openShell(page, { testGame: true, today: '2026-12-01', stored, platform: { ads: false } })
+  await expect.poll(() => page.evaluate(() => window.__gameTestControl !== undefined)).toBe(true)
+  await page.evaluate(() => window.__gameTestControl!.openLevel(1))
+  await page.evaluate(() => window.__testGame!.win(1, 9))
+  expect((await platformSignals(page)).filter((entry) => entry.startsWith('reportProgress'))).toEqual(['reportProgress 66'])
 })
 
 test('progress goes to the portal store and completion is reported after the first win', async ({ page }) => {

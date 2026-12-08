@@ -10,9 +10,9 @@ Testy: unit `src/shell/gameplay.test.ts`; e2e `e2e/frame.spec.ts`, `e2e/level-se
 
 ### R1 Rám a pozadí
 
-Pozadí vyplní celé okno: obrázek na šířku nebo na výšku podle orientace okna, `object-fit: cover`, bez rozmazaných pruhů. Herní host vyplní rám (celé okno) a hra dostane `resize` s rozměrem hostu a `devicePixelRatio` hned po `create` a při každé změně.
+Pozadí vyplní celé okno: obrázek na šířku nebo na výšku podle orientace okna, `object-fit: cover`, bez rozmazaných pruhů. Herní host vyplní rám (celé okno) a hra dostane `resize` s rozměrem hostu (`getBoundingClientRect`, pak `contentRect` z `ResizeObserver`) a `devicePixelRatio` hned po `create`, při každé změně rozměru a při změně pixel ratio (přesun okna na jinou obrazovku, zoom; dotaz `resolution` v `matchMedia`).
 
-- **Scénář:** Na 1920 × 1080, 1366 × 768, 844 × 390 a 390 × 844 pokrývá obrázek správné orientace celé okno a plátno hry má rozměr okna. `e2e/frame.spec.ts`.
+- **Scénář:** Na 1920 × 1080, 1366 × 768, 844 × 390 a 390 × 844, s pixel ratio 1 i 2, pokrývá obrázek správné orientace celé okno, host hry má rozměr okna a poslední `resize` hry odpovídá rozměru hostu a pixel ratio; nový rozměr okna i nové pixel ratio přijdou jako `resize`. `e2e/frame.spec.ts`.
 
 ### R2 Start a první spuštění
 
@@ -28,9 +28,9 @@ Vracející se hráč začne na titulní obrazovce: název hry, mince, nastaven�
 
 ### R4 Výběr úrovní
 
-Světy po `gameConfig.levelsPerWorld` úrovních, jeden svět na stránku, šipky a PageUp/PageDown. Otevře se na světě další úrovně. Dlaždice: zamčená (zámek, `aria-disabled`, nic nedělá), další na řadě (akcent), otevřená, dokončená s 0–3 hvězdami. Ovládání myší, dotykem a klávesnicí (šipky posouvají fokus). Zpět i Esc vedou na titulní obrazovku. V dev buildu ukáže `__gameTestLevelCount` úrovní.
+Světy po `gameConfig.levelsPerWorld` úrovních, jeden svět na stránku, šipky a PageUp/PageDown. Otevře se na světě další úrovně. Dlaždice: zamčená (zámek, `aria-disabled`, nic nedělá), další na řadě (akcent), otevřená, dokončená s 0–3 hvězdami. Součet hvězd počítá jen úrovně do `levelCount` (profil smí mít výsledky úrovní 1–100). Ovládání myší, dotykem a klávesnicí (šipky posouvají fokus). Zpět i Esc vedou na titulní obrazovku. V dev buildu ukáže `__gameTestLevelCount` úrovní.
 
-- **Scénář:** Se 120 úrovněmi a 46 vyhranými se otevře svět 3 se správnými stavy a součtem hvězd; stránkování se zastaví na obou koncích; zamčená úroveň nic nespustí; klávesnice prochází dlaždice i světy; Zpět a Esc vedou na titul. `e2e/level-select.spec.ts`.
+- **Scénář:** Se 120 úrovněmi a 46 vyhranými se otevře svět 3 se správnými stavy a součtem hvězd; stránkování se zastaví na obou koncích; zamčená úroveň nic nespustí; klávesnice prochází dlaždice i světy; Zpět a Esc vedou na titul; hvězdy uložené úrovně za `levelCount` se do součtu nepočítají. `e2e/level-select.spec.ts`.
 
 ### R5 Nastavení
 
@@ -46,15 +46,15 @@ Pauzu otevře tlačítko nad hrou, Esc, skrytá karta a `requestPause` hry, jen 
 
 ### R7 Gameplay u portálu a doba úrovně
 
-Gameplay u portálu běží, jen když hra hlásí `gameplayStart` a hru nic nedrží: načítání, obrazovka nabídky nebo načítaná úroveň, okno, reklama, skrytá karta. Hra je zastavená (`pause`), kdykoli ji něco drží, a běží (`resume`), jen když nic. Doba úrovně (`level_win.durationMs`) je součet času, kdy gameplay u portálu běžel, od začátku pokusu.
+Gameplay u portálu běží, jen když hra hlásí `gameplayStart` a hru nic nedrží: načítání, obrazovka nabídky nebo načítaná úroveň, okno, reklama, skrytá karta. Hra je zastavená (`pause`), kdykoli ji něco drží, a běží (`resume`), jen když nic. Doba úrovně (`level_win.durationMs`) je součet času, kdy gameplay u portálu běžel, od začátku pokusu. Karta skrytá už při startu (nebo během načítání SDK) drží hru i zvuk od začátku; po zobrazení hra běží bez okna pauzy, protože ji hráč ještě neviděl.
 
-- **Scénář:** Unit testy `src/shell/gameplay.test.ts`; `the level duration leaves out the pause` (`e2e/portal.spec.ts`).
+- **Scénář:** Unit testy `src/shell/gameplay.test.ts`; `the level duration leaves out the pause`, `a tab hidden from the start holds gameplay and the sound until it is shown` (`e2e/portal.spec.ts`).
 
 ### R8 Výsledek úrovně
 
-Na `reportOutcome` shell uloží výhru (`recordWin`), připíše mince (5 za každou hvězdu nad dosavadní maximum úrovně), pošle `level_win` s hvězdami a dobou nebo `level_fail`, po první výhře úrovně `reportProgress` a po 600 ms ukáže okno: výhra s hvězdami, skóre, nejlepším skóre a získanými mincemi, „Next level“ (není-li úroveň poslední), „Play again“ a „Levels“; prohra s „Try again“ a „Levels“. Znovu = `restart` a `level_restart`.
+Na `reportOutcome` shell uloží výhru (`recordWin`), připíše mince (5 za každou hvězdu nad dosavadní maximum úrovně), pošle `level_win` s hvězdami a dobou nebo `level_fail`, po první výhře úrovně `reportProgress` (podíl vyhraných úrovní do `levelCount`) a po 600 ms ukáže okno: výhra s hvězdami, skóre, nejlepším skóre a získanými mincemi, „Next level“ (není-li úroveň poslední), „Play again“ a „Levels“; prohra s „Try again“ a „Levels“. Znovu = `restart` a `level_restart`.
 
-- **Scénář:** `a win shows stars, score and best score and saves progress and coins`, `a loss offers Try again, and the last level offers no next one` (`e2e/screens.spec.ts`), `progress goes to the portal store and completion is reported after the first win` (`e2e/portal.spec.ts`).
+- **Scénář:** `a win shows stars, score and best score and saves progress and coins`, `a loss offers Try again, and the last level offers no next one` (`e2e/screens.spec.ts`), `progress goes to the portal store and completion is reported after the first win`, `completion counts only the game's own levels` (`e2e/portal.spec.ts`).
 
 ### R9 Reklamy
 
@@ -82,7 +82,7 @@ Když `game.create` vyhodí nebo `startLevel` odmítne, shell ukáže okno „Th
 
 ### R13 Vývojové řízení
 
-V dev buildu `window.__gameTestControl.openLevel(level)` otevře úroveň rovnou (zavře titul, denní odměnu i jiné okno) a vyřídí se, až je hratelná; úroveň mimo 1–`game.levelCount` odmítne `RangeError`. `playSolution()` přehraje řešení otevřené úrovně.
+V dev buildu `window.__gameTestControl.openLevel(level)` otevře úroveň rovnou (zavře titul, denní odměnu i jiné okno) a vyřídí se, až je hratelná; úroveň mimo 1–`game.levelCount` odmítne `RangeError`. `playSolution()` přehraje řešení otevřené úrovně (i po „Play again“ z okna výsledku); mimo úroveň (titul, výběr úrovní, načítaná úroveň) odmítne chybou.
 
 - **Scénář:** `the development control opens a level past the title and the daily reward and plays its solution` (`e2e/screens.spec.ts`), `the development control opens a level and plays its solution to the end` (`e2e/smoke.spec.ts`).
 

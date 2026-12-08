@@ -180,6 +180,8 @@ async function retrying(step: () => Promise<void> | void): Promise<void> {
   }
 }
 
+let pixelRatioQuery: MediaQueryList | undefined
+
 function createGame(): void {
   // A failed create may leave parts behind; the next try gets an empty host as the contract promises.
   const fresh = document.createElement('div')
@@ -188,9 +190,27 @@ function createGame(): void {
   host = fresh
   const created = game.create(fresh, services)
   instance = created
-  const fit = () => created.resize({ width: fresh.clientWidth, height: fresh.clientHeight, pixelRatio: devicePixelRatio })
+  let size = fresh.getBoundingClientRect()
+  const fit = () => created.resize({ width: size.width, height: size.height, pixelRatio: devicePixelRatio })
   fit()
-  new ResizeObserver(fit).observe(fresh)
+  new ResizeObserver(([entry]) => {
+    size = entry.contentRect
+    fit()
+  }).observe(fresh)
+  // Moving the window to a screen with another pixel density or zooming changes devicePixelRatio without a resize.
+  // The query is kept referenced so the browser does not collect it with its listener.
+  const watchPixelRatio = () => {
+    pixelRatioQuery = matchMedia(`(resolution: ${devicePixelRatio}dppx)`)
+    pixelRatioQuery.addEventListener(
+      'change',
+      () => {
+        fit()
+        watchPixelRatio()
+      },
+      { once: true },
+    )
+  }
+  watchPixelRatio()
   // The shell holds the game until a level is in front of the player.
   created.pause()
 }
@@ -210,6 +230,7 @@ function leaveLevel(): void {
   gameplay.hold('menu')
   if (attemptOpen && currentLevel !== undefined) platform.record({ type: 'level_exit', level: currentLevel })
   attemptOpen = false
+  currentLevel = undefined
 }
 
 function showTitle(): void {
@@ -230,7 +251,6 @@ async function openLevel(level: number): Promise<void> {
   leaveLevel()
   closeWindow()
   showScreen('level')
-  currentLevel = undefined
   const attempt = ++attemptId
   gameplay.newAttempt()
   await retrying(() => instance?.startLevel(level))
@@ -322,7 +342,8 @@ function finishAttempt(outcome: LevelOutcome): void {
     if (coinsEarned > 0) save.addCoins(coinsEarned)
     platform.record({ type: 'level_win', level, stars: outcome.stars, durationMs })
     if (!previous) {
-      const completed = Object.keys(save.profile.results).length
+      // Stored results may hold levels beyond this game's count (the contract allows 1–100).
+      const completed = Object.keys(save.profile.results).filter((completedLevel) => Number(completedLevel) <= levelCount).length
       platform.reportProgress(Math.floor((completed / levelCount) * 100))
     }
   } else {
@@ -423,7 +444,9 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault()
 })
 
-document.addEventListener('visibilitychange', () => {
+// No await lies between creating the platform and this point, so applying the current state once catches a tab that
+// was hidden from the start or while the platform SDK loaded.
+function applyTabVisibility(): void {
   audio.setMuted('hidden', document.hidden)
   if (document.hidden) {
     openPause()
@@ -431,7 +454,9 @@ document.addEventListener('visibilitychange', () => {
   } else {
     gameplay.release('hidden')
   }
-})
+}
+document.addEventListener('visibilitychange', applyTabVisibility)
+applyTabVisibility()
 
 app.append(createBackdrop(), frame, title.element, levelSelect.element, modal.element)
 applyTexts()

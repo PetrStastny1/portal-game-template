@@ -199,6 +199,14 @@ test('the development control opens a level past the title and the daily reward 
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await page.evaluate(() => window.__gameTestControl!.playSolution())
   await expect(resultWindow(page).getByRole('img', { name: 'Stars: 3' })).toBeVisible()
+
+  // Play again from the result keeps the level open for another playback.
+  await resultWindow(page).getByRole('button', { name: 'Play again' }).click()
+  await page.evaluate(() => window.__gameTestControl!.playSolution())
+  await resultWindow(page).getByRole('button', { name: 'Levels' }).click()
+  await expect(page.evaluate(() => window.__gameTestControl!.playSolution())).rejects.toThrow('No level is open')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.evaluate(() => window.__gameTestControl!.playSolution())).rejects.toThrow('No level is open')
 })
 
 test.describe('language', () => {

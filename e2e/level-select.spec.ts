@@ -26,6 +26,13 @@ test('the level select opens on the world of the next level with won, next and l
   await expect(page.locator('.game-host')).toBeHidden()
 })
 
+test('stars of stored levels beyond the game\'s count are left out of the total', async ({ page }) => {
+  const stored = profile({ results: { 1: { stars: 2, best: 5 }, 50: { stars: 3, best: 5 } }, unlockedLevel: 2, firstVisit: '2026-01-01' })
+  await openShell(page, { testGame: true, today: '2026-01-01', stored })
+  await page.getByRole('button', { name: 'Levels' }).click()
+  await expect(page.getByRole('region', { name: 'Select a level' }).getByLabel('Stars: 2', { exact: true })).toBeVisible()
+})
+
 test('the pager moves between the six worlds and stops at both ends', async ({ page }) => {
   const screen = await openWithProgress(page)
   const previous = screen.getByRole('button', { name: 'Previous page' })
