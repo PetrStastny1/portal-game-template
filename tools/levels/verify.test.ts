@@ -1,5 +1,6 @@
-// `npm run levels:verify`, also part of `npm test`: every delivered levels.json passes verification and is exactly
-// what `levels:generate` writes from the game's campaign settings.
+// `npm run levels:verify`, also part of `npm test`: every delivered levels.json passes verification. Whether the file
+// is still exactly what `levels:generate` writes is `npm run levels:check`, kept out of `npm test` because it builds
+// the whole campaign again.
 
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -15,10 +16,6 @@ const read = (file: URL): DeliveredLevel<unknown, unknown>[] => JSON.parse(readF
 for (const { settings, levelCount } of campaigns) {
   test(`${settings.name}: the delivered levels pass verification`, () => {
     assert.deepEqual(verifyDelivered(settings.game, read(settings.file), { levelCount, maxStates: settings.maxStates }), [])
-  })
-
-  test(`${settings.name}: the delivered levels are what levels:generate writes`, () => {
-    assert.deepEqual(read(settings.file), JSON.parse(JSON.stringify(buildCampaign(settings))))
   })
 }
 
