@@ -18,7 +18,7 @@ import { dailyWindow } from './shell/daily.ts'
 import { actionButton, createModal, type WindowContent } from './shell/dialog.ts'
 import { createGameplay } from './shell/gameplay.ts'
 import { icon } from './shell/icons.ts'
-import { createInterstitialPolicy } from './shell/interstitial.ts'
+import { allowsInterstitial } from './shell/interstitial.ts'
 import { createLevelSelect, nextLevel } from './shell/levelSelect.ts'
 import { resultWindow } from './shell/result.ts'
 import { settingsWindow } from './shell/settings.ts'
@@ -54,7 +54,16 @@ const save = createSave({
   levelCount,
   today,
 })
-const i18n = createI18n(chooseLanguage(save.profile.settings.language, navigator.languages))
+// Blocked storage (Safari private mode, cookies off, a portal iframe) is not an error the game can fix: it runs from
+// memory, the title screen tells the player progress may be lost, and the cause is reported once for monitoring.
+let storageWarned = false
+function warnIfUnsaved(): void {
+  if (save.persistent || storageWarned) return
+  storageWarned = true
+  console.warn('Progress cannot be saved: the storage is blocked or full, the game keeps it in memory only.')
+}
+warnIfUnsaved()
+const i18n = createI18n(chooseLanguage(save.profile.settings.language, platform.language ? [platform.language, ...navigator.languages] : navigator.languages))
 const text = i18n.translate
 document.documentElement.lang = i18n.language
 document.title = gameConfig.name
@@ -87,10 +96,7 @@ let attemptId = 0
 let loading = true
 let dailyAdFailed = false
 
-const interstitials = createInterstitialPolicy(
-  (import.meta.env.DEV && window.__gameTestInterstitial) || gameConfig.interstitial,
-  () => performance.now(),
-)
+const interstitialRules = (import.meta.env.DEV && window.__gameTestInterstitial) || gameConfig.interstitial
 
 const frame = document.createElement('section')
 frame.className = 'frame'
@@ -103,7 +109,23 @@ pauseButton.className = 'icon-button floating hud-pause'
 pauseButton.hidden = true
 pauseButton.append(icon('pause'))
 pauseButton.addEventListener('click', () => openPause())
-frame.append(host, pauseButton)
+const skipTutorialButton = document.createElement('button')
+skipTutorialButton.type = 'button'
+skipTutorialButton.className = 'icon-button floating hud-skip'
+skipTutorialButton.hidden = true
+skipTutorialButton.append(icon('skip'))
+let skipTutorial: (() => void) | undefined
+skipTutorialButton.addEventListener('click', () => {
+  const skip = skipTutorial
+  withdrawSkip()
+  skip?.()
+})
+frame.append(host, pauseButton, skipTutorialButton)
+
+function withdrawSkip(): void {
+  skipTutorial = undefined
+  skipTutorialButton.hidden = true
+}
 
 const createTitleScene = game.createTitleScene?.bind(game)
 const title = createTitle({
@@ -142,6 +164,15 @@ const services: GameServices<typeof save.profile.game> = {
   gameplayStart: () => gameplay.gameWants(true),
   gameplayStop: () => gameplay.gameWants(false),
   requestPause: () => openPause(),
+  tutorial: {
+    offerSkip(onSkip) {
+      skipTutorial = onSkip
+      skipTutorialButton.hidden = false
+      return () => {
+        if (skipTutorial === onSkip) withdrawSkip()
+      }
+    },
+  },
   reportOutcome: (outcome) => finishAttempt(outcome),
 }
 
@@ -152,12 +183,17 @@ function finishLoading(): void {
   gameplay.release('loading')
 }
 
+/** The open window is the pause menu, so P resumes. */
+let pauseShown = false
+
 function openWindow(build: () => WindowContent): void {
+  pauseShown = build === pauseWindow
   gameplay.hold('window')
   modal.open(build)
 }
 
 function closeWindow(): void {
+  pauseShown = false
   modal.close()
   gameplay.release('window')
 }
@@ -236,6 +272,7 @@ function showScreen(next: Screen): void {
 /** The player leaves the level in the frame; an unfinished attempt counts as abandoned. */
 function leaveLevel(): void {
   gameplay.hold('menu')
+  withdrawSkip()
   if (attemptOpen && currentLevel !== undefined) platform.record({ type: 'level_exit', level: currentLevel })
   attemptOpen = false
   currentLevel = undefined
@@ -273,6 +310,7 @@ async function openLevel(level: number): Promise<void> {
 function restartLevel(): void {
   if (currentLevel === undefined) return
   attemptId++
+  withdrawSkip()
   platform.record({ type: 'level_restart', level: currentLevel })
   gameplay.newAttempt()
   attemptOpen = true
@@ -293,7 +331,7 @@ function pauseWindow(): WindowContent {
   }
 }
 
-/** Pause button, Esc, a hidden tab or the game's request. Nothing happens outside a running level. */
+/** Pause button, P, Space, Esc, a hidden tab or the game's request. Nothing happens outside a running level. */
 function openPause(): void {
   if (screen !== 'level' || !attemptOpen || modal.isOpen || gameplay.isHeld('ad')) return
   openWindow(pauseWindow)
@@ -333,12 +371,14 @@ function applyTexts(): void {
   document.documentElement.lang = i18n.language
   frame.setAttribute('aria-label', text('gameArea'))
   pauseButton.setAttribute('aria-label', text('pause'))
+  skipTutorialButton.setAttribute('aria-label', text('skipTutorial'))
   title.render()
   levelSelect.render()
 }
 
 function finishAttempt(outcome: LevelOutcome): void {
   attemptOpen = false
+  withdrawSkip()
   const attempt = attemptId
   const { level } = outcome
   const durationMs = Math.round(gameplay.duration())
@@ -357,6 +397,7 @@ function finishAttempt(outcome: LevelOutcome): void {
   } else {
     platform.record({ type: 'level_fail', level })
   }
+  warnIfUnsaved()
   setTimeout(() => {
     // The player restarted or left the level meanwhile.
     if (attempt !== attemptId || screen !== 'level') return
@@ -381,7 +422,7 @@ function finishAttempt(outcome: LevelOutcome): void {
 async function playNext(level: number): Promise<void> {
   gameplay.hold('menu')
   closeWindow()
-  if (platform.supportsAd('interstitial') && interstitials.allowAfterWin(level - 1)) await showAd('interstitial')
+  if (platform.supportsAd('interstitial') && allowsInterstitial(interstitialRules, level - 1)) await showAd('interstitial')
   await openLevel(level)
 }
 
@@ -438,16 +479,33 @@ document.addEventListener('click', (event) => {
   audio.play(button.getAttribute('role') === 'switch' ? 'toggle' : 'tap')
 })
 
+// Pause keys: P and Space, plus Escape. Escape alone is not enough: CrazyGames ends full screen with it, Poki asks for
+// Escape or Space. Space leaves a focused control alone, since there it presses the button.
+const typingTargets = 'input, select, textarea, [contenteditable]'
+const pressableTargets = `${typingTargets}, button, a[href]`
+function isPauseKey(event: KeyboardEvent): boolean {
+  if (event.key === 'Escape') return true
+  // Ctrl/Cmd/Alt combinations belong to the browser (Ctrl+P prints).
+  if (event.ctrlKey || event.metaKey || event.altKey) return false
+  const target = event.target instanceof Element ? event.target : null
+  if (event.code === 'KeyP') return !target?.closest(typingTargets)
+  return event.code === 'Space' && !target?.closest(pressableTargets)
+}
+
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || gameplay.isHeld('ad')) return
-  // Holding Esc would open and close the pause in a loop.
+  if (!isPauseKey(event) || gameplay.isHeld('ad')) return
+  // Holding the key would open and close the pause in a loop.
   if (event.repeat) {
     event.preventDefault()
     return
   }
-  if (modal.isOpen) modal.dismiss()
-  else if (screen === 'level') openPause()
-  else if (screen === 'levels') showTitle()
+  const escape = event.key === 'Escape'
+  if (modal.isOpen) {
+    // P closes the pause window like Escape; every other window closes only with Escape.
+    if (escape || (pauseShown && event.code === 'KeyP')) modal.dismiss()
+    else return
+  } else if (screen === 'level') openPause()
+  else if (screen === 'levels' && escape) showTitle()
   else return
   event.preventDefault()
 })

@@ -94,3 +94,22 @@ test('a size over 20 MB warns and over 50 MB fails', () => {
   assert.match(warned.warnings[0], /MB, over 20 MB/)
   assert.match(errorsOf({ 'assets/huge.bin': 'x'.repeat(limits.maxBytes + 1) }).join('\n'), /MB, the limit is 50 MB/)
 })
+
+test('a game with its own full screen button fails, the portals provide one', () => {
+  assert.match(errorsOf({ 'assets/index-a1.js': 'document.documentElement.requestFullscreen()' }).join('\n'), /Fullscreen API/)
+  assert.match(errorsOf({ 'assets/index-a1.js': 'el.webkitRequestFullscreen()' }).join('\n'), /Fullscreen API/)
+})
+
+test('fonts and styles from a font service fail, they must be bundled', () => {
+  assert.match(errorsOf({ 'index.html': '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito">' }).join('\n'), /external address https:\/\/fonts\.googleapis\.com/)
+  assert.match(errorsOf({ 'assets/index-b2.css': '@font-face{font-family:A;src:url(/fonts/a.woff2)}' }).join('\n'), /absolute path \/fonts\/a\.woff2/)
+  assert.deepEqual(errorsOf({ 'assets/index-b2.css': '@font-face{font-family:A;src:url(./fonts/a.woff2)}' }), [])
+})
+
+test('a library file that only contains the Fullscreen API passes when it is listed, other files still fail', () => {
+  const library = 'el.requestFullscreen()'
+  const folder = folderWith({ 'assets/three-a1.js': library, 'assets/index-a1.js': library })
+  const errors = checkReleaseFolder(folder, ['assets/three-a1.js']).errors
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /^assets\/index-a1\.js: .*gameConfig\.fullscreenAllowedFiles/)
+})

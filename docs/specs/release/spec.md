@@ -12,7 +12,7 @@ Portálové buildy, kontrola balíčku, balíček k nahrání, videa a snímky, 
 
 ### R2 Kontrola portálové složky
 
-`release:check [složka…]` (výchozí tři portálové složky) hlásí chybu a končí nenulovým kódem, když chybí `index.html` v kořeni, je v HTML, CSS, JS, SVG, JSON nebo `.webmanifest` absolutní cesta (včetně každého kandidáta v `srcset`/`imagesrcset` a hodnot `src`, `href`, `url`, `start_url`, `scope`, `action` v JSON a manifestu) nebo adresa mimo oficiální SDK portálů, je souborů víc než 1 500, velikost přes 50 MB, soubor `sounds.html`, source mapa nebo text `__gameTest`. Nad 20 MB jen varuje.
+`release:check [složka…]` (výchozí tři portálové složky) hlásí chybu a končí nenulovým kódem, když chybí `index.html` v kořeni, je v HTML, CSS, JS, SVG, JSON nebo `.webmanifest` absolutní cesta (včetně každého kandidáta v `srcset`/`imagesrcset` a hodnot `src`, `href`, `url`, `start_url`, `scope`, `action` v JSON a manifestu) nebo adresa mimo oficiální SDK portálů, je souborů víc než 1 500, velikost přes 50 MB, soubor `sounds.html`, source mapa nebo text `__gameTest`. Dále chyba na `requestFullscreen` (výjimku pro soubor knihovny, která ho jen obsahuje, vypíše `gameConfig.fullscreenAllowedFiles`; portály dávají vlastní tlačítko celé obrazovky) a na každou cizí adresu včetně písem z fontové služby (Poki: žádné externí požadavky, písma se přibalí s relativní cestou; šablona používá systémové písmo, hra s vlastním písmem dá `woff2` do `public/fonts/` a `@font-face` s relativní URL). Nad 20 MB jen varuje.
 
 - **Scénář:** Dobrá složka projde bez chyb; každé porušení má vlastní test a hlášku. Ověřuje `tools/release/check.test.ts`.
 
@@ -24,9 +24,15 @@ Portálové buildy, kontrola balíčku, balíček k nahrání, videa a snímky, 
 
 ### R4 Videa
 
-`media:video -- --level <n>` spustí dev server na `PORT`, otevře úroveň přes `__gameTestControl.openLevel`, přehraje řešení přes `playSolution` (ke hře nesahá jinak) a natočí videa 1920×1080 a 1080×1620, 15–20 s, MP4 H.264 bez zvuku, začínající hratelnou úrovní. Když je řešení kratší, hraje další úrovně (po poslední od první). Výstup `release/media/`, rozměry, délku, kodek a velikost (≤ 50 MB) ověří `ffprobe`; porušení končí nenulovým kódem.
+`media:video -- --level <n>` spustí dev server na `PORT`, otevře úroveň přes `__gameTestControl.openLevel`, přehraje řešení přes `playSolution` (ke hře nesahá jinak) a natočí videa 1920×1080 a 1080×1620, 15–20 s, MP4 H.264 bez zvuku, začínající statickým obalem CrazyGames (1 s, z `media:covers`), pak hratelnou úrovní, bez kurzoru myši. Bez obalů se natáčení nespustí. Když je řešení kratší, hraje další úrovně (po poslední od první). Výstup `release/media/`, rozměry, délku, kodek a velikost (≤ 50 MB) ověří `ffprobe`; porušení končí nenulovým kódem.
 
 - **Scénář:** Na ukázkové hře vzniknou dvě videa správné velikosti a délky. Ověřeno ručně lokálně (CI videa netočí).
+
+### R4a Obaly
+
+`media:covers -- --art <obrázek bez textu>` vyrobí z jednoho obrázku dvě sady do `release/media/`: `crazygames/` (1920×1080, 800×1200, 800×800, jen název hry dole uprostřed, nic v levém horním rohu) a `poki/` (čtverec 1024×1024, bez textu). Obrázek má být hlavní postava nebo věc, ne snímek obrazovky.
+
+- **Scénář:** Tvar obou sad, název jen na CrazyGames a escapování ověřuje `tools/release/covers.test.ts`; výstup ověřen ručně lokálně.
 
 ### R5 Snímky
 

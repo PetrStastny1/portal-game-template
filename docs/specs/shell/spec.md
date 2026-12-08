@@ -16,9 +16,9 @@ Pozadí vyplní celé okno: obrázek na šířku nebo na výšku podle orientace
 
 ### R2 Start a první spuštění
 
-Pořadí: `createPlatform` → `loadingStart` → profil → jazyk → zvuk a vibrace (přepínače z profilu, `watchPortalMute` → ztlumení `portal`) → obrazovky → `game.create`. `loadingStop` přijde, jakmile je první obrazovka použitelná (nebo se ukáže chybové okno), a vždy před prvním `gameplayStart`. Při úplně prvním spuštění (`fresh`) jde hráč rovnou do úrovně 1, bez titulní obrazovky a bez denní odměny.
+Pořadí: `createPlatform` → `loadingStart` → profil → jazyk → zvuk a vibrace (přepínače z profilu, `watchPortalMute` → ztlumení `portal`) → obrazovky → `game.create`. `loadingStop` přijde, jakmile je první obrazovka použitelná (nebo se ukáže chybové okno), a vždy před prvním `gameplayStart`. Při úplně prvním spuštění (`fresh`) jde hráč rovnou do úrovně 1, bez titulní obrazovky, výběru úrovní a denní odměny (portály: CrazyGames Full Launch nejvýš 1 klik, Poki rovnou úroveň 1); titulní obrazovka přijde až při dalších návštěvách. Když úložiště nejde číst ani zapisovat (Safari v soukromém režimu, zakázané cookies), hra jede s profilem v paměti, každé spuštění je pak „první“, titul hlásí, že postup se neuloží, a příčina se jednou zapíše do konzole (`console.warn`).
 
-- **Scénář:** `loading stops before gameplay starts and a first launch goes straight into level 1`. `e2e/portal.spec.ts`.
+- **Scénář:** `loading stops before gameplay starts and a first launch goes straight into level 1`. `e2e/portal.spec.ts`. `with blocked storage the game starts in level 1, warns once and the title tells progress may be lost` (`e2e/portal-rules.spec.ts`).
 
 ### R3 Titulní obrazovka
 
@@ -40,9 +40,9 @@ Hudba, zvukové efekty, vibrace (jen když `haptics.supported`) a jazyk (en/cs).
 
 ### R6 Pauza
 
-Pauzu otevře tlačítko nad hrou, Esc, skrytá karta a `requestPause` hry, jen když běží neukončená úroveň a není otevřené jiné okno ani reklama. Pauza hru zastaví (`pause`) a zastaví gameplay u portálu. Nabízí pokračovat (i Esc a křížek), začít znovu, nastavení a výběr úrovní. Opuštění neukončené úrovně se hlásí jako `level_exit`.
+Pauzu otevře tlačítko nad hrou, klávesy P, mezerník a Esc (Esc nestačí samotný: na CrazyGames ukončuje celou obrazovku, Poki chce Esc nebo mezerník), skrytá karta a `requestPause` hry, jen když běží neukončená úroveň a není otevřené jiné okno ani reklama. Pauza hru zastaví (`pause`) a zastaví gameplay u portálu. Nabízí pokračovat (i P, Esc a křížek; mezerník stiskne tlačítko, které má fokus, a jinak pauzu neotevírá ani nezavírá; držená klávesa se neopakuje; kombinace s Ctrl/Cmd/Alt a P psané do textového pole pauzu neovládají), začít znovu, nastavení a výběr úrovní. Opuštění neukončené úrovně se hlásí jako `level_exit`.
 
-- **Scénář:** `gameplay stops for the pause, the game asking for it, a hidden tab and the menus` (`e2e/portal.spec.ts`), `the pause restarts the level, opens the settings and leads to the level select` (`e2e/screens.spec.ts`).
+- **Scénář:** `gameplay stops for the pause, the game asking for it, a hidden tab and the menus` (`e2e/portal.spec.ts`), `the pause restarts the level, opens the settings and leads to the level select` (`e2e/screens.spec.ts`), `pause keys` (`e2e/portal-rules.spec.ts`).
 
 ### R7 Gameplay u portálu a doba úrovně
 
@@ -58,9 +58,15 @@ Na `reportOutcome` shell uloží výhru (`recordWin`), připíše mince (5 za ka
 
 ### R9 Reklamy
 
-Interstitial jen při přechodu na další úroveň z okna výsledku (nikdy po prohře), jen když `supportsAd('interstitial')` a pravidla v `gameConfig.interstitial` (`src/config.ts`) ho dovolí. Výchozí: ne po vyhrané úrovni 1–5 (`afterLevel: 5`), nejvýš jednou za 3 vyhrané úrovně (`everyLevels: 3`) a nejdřív 180 s po předchozí reklamě (`minIntervalMs`); hra čísla přepíše v configu. Počítá se za jedno sezení (v paměti), první reklama nečeká na čas; počítá se každý přechod „Next level“ (výhra, po které hráč odejde do výběru úrovní nebo dá Replay, se nepočítá), i během čekání na čas; 180 s se měří od žádosti o reklamu, i když ji portál nezobrazil. Logika je v `src/shell/interstitial.ts` s injektovanými hodinami (`performance.now` z `main.ts`). Rewarded jen na kliknutí hráče (zdvojení denní odměny) a jen když `supportsAd('rewarded')`. Od žádosti do vyřízení: hra zastavená, gameplay u portálu zastavený, zvuk ztlumený (`ad`), vstup zamčený (`#app` je `inert`, Esc nic neotevře). Žádost i výsledek se hlásí (`ad_request`, `ad_outcome`).
+Interstitial jen při přechodu na další úroveň z okna výsledku (nikdy po prohře), jen když `supportsAd('interstitial')` a pravidla v `gameConfig.interstitial` (`src/config.ts`) ho dovolí. Výchozí: ne po vyhrané úrovni 1–5 (`afterLevel: 5`); hra číslo přepíše v configu. Shell nemá žádný vlastní časovač ani počítadlo četnosti: jak často se reklama zobrazí, řídí portál (CrazyGames nejvýš 1 midgame za 3 minuty, Poki `commercialBreak` sám). Logika je funkce `allowsInterstitial` v `src/shell/interstitial.ts`. Rewarded jen na kliknutí hráče (zdvojení denní odměny) a jen když `supportsAd('rewarded')`; tlačítko odměny (`rewardedActionButton`) má ikonu 🎬 (klapka), nikdy není zelené (Poki to zakazuje) a vedle něj je vždy obyčejné tlačítko „Claim“ stejně velké. Po `adError`/zrušení se neodměňuje. Od žádosti do vyřízení: hra zastavená, gameplay u portálu zastavený, zvuk ztlumený (`ad`), vstup zamčený (`#app` je `inert`, Esc nic neotevře). Žádost i výsledek se hlásí (`ad_request`, `ad_outcome`).
 
-- **Scénář:** `CrazyGames Basic Launch never asks for an ad`, `with the default rules no ad follows the first levels`, `a lost level is never followed by an ad`, `Full Launch and Poki show an interstitial between levels with the sound muted and input locked` (`e2e/portal.spec.ts`; testy reklamy přepisují pravidla přes dev-only `window.__gameTestInterstitial`). Hranice 5. a 6. úrovně, 3 úrovně, 3 minuty a vlastní pravidla hry: `src/shell/interstitial.test.ts`.
+- **Scénář:** `CrazyGames Basic Launch never asks for an ad`, `with the default rules no ad follows the first levels`, `a lost level is never followed by an ad`, `Full Launch and Poki show an interstitial between levels with the sound muted and input locked` (`e2e/portal.spec.ts`; testy reklamy přepisují pravidla přes dev-only `window.__gameTestInterstitial`). Hranice 5. a 6. úrovně, žádný časovač a vlastní pravidlo hry: `src/shell/interstitial.test.ts`.
+
+### R15 Přeskočitelný návod, bez vlastní celé obrazovky, 16:9
+
+Portály chtějí návod přímo ve hře a přeskočitelný. Hra zavolá `services.tutorial.offerSkip(onSkip)`; shell nad úrovní ukáže ikonové tlačítko „Skip tutorial“ (vpravo nahoře) a po stisknutí zavolá `onSkip` a tlačítko schová. Tlačítko zmizí i při opuštění úrovně, jejím konci a restartu. Že hráč návod přeskočil, si hra pamatuje ve vlastních datech (`storage`). Shell nemá tlačítko celé obrazovky a nikdy nevolá Fullscreen API: dává ho portál (`release:check` takový build odmítne). Shell se vejde bez rolování a bez ovládacích prvků mimo okno na velikostech Poki 640×360, 836×470 a 1031×580.
+
+- **Scénář:** `the game can offer a tutorial skip …`, `a tutorial skip does not stay on the screen after the level is left`, `the shell has no full screen button and never asks for full screen`, `at the Poki size … the screens and windows fit without scrolling` (`e2e/portal-rules.spec.ts`).
 
 ### R10 Denní odměna
 

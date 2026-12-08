@@ -355,6 +355,12 @@ button {
   left: max(var(--space-3), env(safe-area-inset-left));
 }
 
+.hud-skip {
+  position: absolute;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  right: max(var(--space-3), env(safe-area-inset-right));
+}
+
 /* Title screen: the game's scene (or the backdrop) fills the screen; the title and the buttons lie directly on it. */
 
 .title-scene {

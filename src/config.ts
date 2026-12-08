@@ -11,17 +11,18 @@ export const gameConfig = {
   /** Levels per world on the level select screen. */
   levelsPerWorld: 20,
   /**
-   * When the shell may show a full-screen ad between levels (Full Launch and Poki only; the portal still decides whether
-   * one is available). Never after a loss. A game changes the numbers here.
+   * Where the shell may request a full-screen ad between levels (Full Launch and Poki only; the portal still decides
+   * whether and how often one is shown, so the template has no ad timer of its own). Never after a loss.
    */
   interstitial: {
     /** No ad while the level just won is this one or lower. */
     afterLevel: 5,
-    /** At most one ad per this many levels won. */
-    everyLevels: 3,
-    /** Least time between two ads. */
-    minIntervalMs: 180_000,
   },
+  /**
+   * Build files (relative to the build folder, e.g. `assets/three-a1b2.js`) that may mention the Fullscreen API
+   * because a bundled library contains it while the game never calls it. `release:check` rejects it everywhere else.
+   */
+  fullscreenAllowedFiles: [] as string[],
   /** Path the GitHub Pages build is served from: `/<repository name>/`. */
   pagesBase: '/portal-game-template/',
 } as const

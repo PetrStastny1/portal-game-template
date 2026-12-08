@@ -23,6 +23,7 @@ function fakeSdk(overrides: { requestAd?: CrazyGamesSdk['ad']['requestAd']; data
       }),
     },
     data: overrides.data ?? { getItem: () => null, setItem: () => undefined, removeItem: () => undefined },
+    user: { systemInfo: { locale: 'cs-CZ' } },
     game: {
       loadingStart: () => calls.push('loadingStart'),
       loadingStop: () => calls.push('loadingStop'),
@@ -219,4 +220,8 @@ test('Progress Save is the store when the data module works and absent when it i
     const platform = createCrazyGamesPlatform(fakeSdk({ data: { getItem: fail, setItem: fail, removeItem: fail } }).sdk, false)
     equal(platform.store, undefined)
   }
+})
+
+test('the player\'s language is the locale from the SDK system info', () => {
+  equal(createCrazyGamesPlatform(fakeSdk().sdk, false).language, 'cs-CZ')
 })

@@ -112,7 +112,7 @@ test('CrazyGames Basic Launch never asks for an ad', async ({ page }) => {
 })
 
 // Every win may have an ad, so the tests below see the ad itself rather than the rules.
-const everyWin = { afterLevel: 0, everyLevels: 1, minIntervalMs: 0 }
+const everyWin = { afterLevel: 0 }
 
 test('with the default rules no ad follows the first levels', async ({ page }) => {
   await openShell(page, { testGame: true, platform: { ads: true } })

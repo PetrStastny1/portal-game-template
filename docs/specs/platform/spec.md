@@ -52,6 +52,12 @@ Poki mapuje události úrovní na `measure('level', '<číslo>', start|restart|c
 
 - **Scénář:** Testy `level events become measure calls …` (`poki.test.ts`), `progress is reported in whole percentages …` (`crazygames.test.ts`).
 
+### R10 Jazyk z portálu
+
+`Platform.language` je jazyk hráče, jak ho hlásí portál: CrazyGames `SDK.user.systemInfo.locale` (např. `en-US`; dokumentace sdk/user ji jmenuje pro volbu jazyka hry), Poki `PokiSDK.getLanguage()` (synchronní, malé základní písmeno jazyka, `en`; dokumentace guide/localization). Lokální adaptér ho nemá. Pořadí volby jazyka: uložená volba hráče, jazyk portálu, jazyky prohlížeče, `gameConfig.languages[0]` (angličtina).
+
+- **Scénář:** `the player's language is the locale from the SDK system info` (`crazygames.test.ts`), `the player's language is the one the SDK reports` (`poki.test.ts`), `language from the portal` (`e2e/portal-rules.spec.ts`).
+
 ### R8 Progress Save
 
 CrazyGames `store` je `SDK.data`, když zkušební čtení projde; když vyhodí (`dataModuleDisabled` nebo jiná chyba), `store` chybí a profil zůstane v `localStorage`. Poki a lokální adaptér `store` nemají.

@@ -145,6 +145,7 @@ test('the game follows the contract: sharp resize, pause, outcome, restart and a
       gameplayStart: () => log.push('gameplay start'),
       gameplayStop: () => log.push('gameplay stop'),
       requestPause: () => undefined,
+      tutorial: { offerSkip: () => () => undefined },
       reportOutcome: (outcome) => log.push(outcome),
     })
     instance.resize({ width: 300, height: 200, pixelRatio: 2 })

@@ -12,6 +12,8 @@ export interface PokiSdk {
   commercialBreak(onStart: () => void): Promise<unknown>
   /** Resolves with true when the player watched the whole video and earned the prize. */
   rewardedBreak(onStart: () => void): Promise<boolean>
+  /** The player's language as a lowercase base code (`en` for `en-US`); the docs list it as synchronous. */
+  getLanguage(): string
   measure?(category: string, what: string, action: string): void
 }
 
@@ -51,6 +53,7 @@ export function createPokiPlatform(sdk: PokiSdk): Platform {
 
   return {
     ...lifecycle,
+    language: sdk.getLanguage(),
     watchPortalMute(listener) {
       listener(false)
       return () => undefined

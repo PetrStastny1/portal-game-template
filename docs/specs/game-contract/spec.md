@@ -35,13 +35,15 @@ Když `create` vyhodí nebo `startLevel` skončí odmítnutím, shell ukáže ch
 
 ### R5 Služby pro hru
 
-Hra dostane zvuk, vibrace, aktuální jazyk a texty, `prefersReducedMotion()`, vlastní část profilu (`storage`), `gameplayStart`/`gameplayStop`, `requestPause` a `reportOutcome`. Výsledek úrovně (`won` s hvězdami a skóre, nebo `lost`) hlásí jednou za pokus; šablona ho uloží a ukáže výsledek.
+Hra dostane zvuk, vibrace, aktuální jazyk a texty, `prefersReducedMotion()`, vlastní část profilu (`storage`), `gameplayStart`/`gameplayStop`, `requestPause`, `tutorial.offerSkip` a `reportOutcome`. Výsledek úrovně (`won` s hvězdami a skóre, nebo `lost`) hlásí jednou za pokus; šablona ho uloží a ukáže výsledek.
 
 - Dobu úrovně měří shell z `gameplayStart`/`gameplayStop` a nepočítá do ní pauzu, okna, reklamu ani skrytou kartu.
 - `requestPause()` otevře pauzu shellu a shell zavolá `pause`; v pauze nebo mimo úroveň nic nemění.
+- `tutorial.offerSkip(onSkip)` ukáže shellové tlačítko přeskočení návodu a vrací funkci, která ho stáhne; druhé volání první nahradí. Že hráč návod přeskočil, ukládá hra do `storage`.
 - Texty (`text`) nemají množná čísla: formulují se tak, aby holé číslo sedělo ve všech jazycích („Mince: 20“).
 
 - **Scénář:** Výhra ukázkové úrovně uloží hvězdy a odemkne další úroveň. Ověřují e2e `e2e/demo.spec.ts` a `e2e/screens.spec.ts`.
+- **Scénář:** `offerSkip` ukáže tlačítko, stisk zavolá `onSkip` (`e2e/portal-rules.spec.ts`).
 - **Scénář:** `requestPause()` během úrovně otevře pauzu a hra dostane `pause`. Ověřuje e2e `e2e/portal.spec.ts`.
 
 ### R6 Přehrání řešení pro video

@@ -1,21 +1,25 @@
 // Records the two preview videos portals ask for (1920x1080 and 1080x1620, 15-20 s, H.264, no sound) from the
 // development build. The game is driven only through window.__gameTestControl (docs/plan/API.md, "Testovací háčky"):
 // it opens a level and plays its stored solution, so nothing here knows what the game looks like. When the solution
-// is shorter than the video, the next level (or the same one again after the last) is played.
+// is shorter than the video, the next level (or the same one again after the last) is played. CrazyGames wants the
+// video to START with the static cover, so each video opens with its cover (from `media:covers`) held for a second.
+// The recording shows no mouse cursor: Playwright does not draw it and the game is driven without the mouse.
 // Usage: PORT=<port> npm run media:video -- [--level <n>] [--headed]   (needs ffmpeg and ffprobe on PATH)
 
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, type Page } from '@playwright/test'
 import { gameConfig } from '../../src/config.ts'
 import { startDevServer } from './dev-server.ts'
 
+/** `cover` is the CrazyGames cover of the same proportions (1920x1080 and 800x1200, the 2:3 one, scaled up). */
 const formats = [
-  { width: 1920, height: 1080 },
-  { width: 1080, height: 1620 },
+  { width: 1920, height: 1080, cover: `crazygames/${gameConfig.id}-cover-1920x1080.png` },
+  { width: 1080, height: 1620, cover: `crazygames/${gameConfig.id}-cover-800x1200.png` },
 ]
+const coverSeconds = 1
 const minSeconds = 15
 const maxSeconds = 20
 /** Recording targets a little over the minimum, so the cut video never falls below it. */
@@ -24,6 +28,12 @@ const targetSeconds = 15.6
 const leadInSeconds = 0.3
 const maxBytes = 50 * 1024 * 1024
 const outputFolder = 'release/media'
+
+const missingCovers = formats.map(({ cover }) => `${outputFolder}/${cover}`).filter((file) => !existsSync(file))
+if (missingCovers.length) {
+  console.error(`The video starts with the cover; make it first: npm run media:covers -- --art <artwork>\nMissing: ${missingCovers.join(', ')}`)
+  process.exit(2)
+}
 
 const levelFlag = process.argv.indexOf('--level')
 const startLevel = levelFlag === -1 ? 1 : Number(process.argv[levelFlag + 1])
@@ -79,7 +89,7 @@ const browser = await chromium.launch({ headless: !headed })
 let failed = false
 try {
   mkdirSync(outputFolder, { recursive: true })
-  for (const { width, height } of formats) {
+  for (const { width, height, cover } of formats) {
     const context = await browser.newContext({
       viewport: { width, height },
       locale: 'en-US',
@@ -88,18 +98,23 @@ try {
     const since = Date.now()
     const page = await context.newPage()
     await page.goto(server.url)
+    await page.addStyleTag({ content: '*{cursor:none!important}' })
     const { playableAt, seconds } = await recordGameplay(page, since)
     await context.close()
     const recording = await page.video()!.path()
 
     const start = playableAt + leadInSeconds
-    const length = Math.min(seconds - leadInSeconds, maxSeconds)
+    const length = Math.min(seconds - leadInSeconds, maxSeconds - coverSeconds)
     const file = join(outputFolder, `${gameConfig.id}-preview-${width}x${height}.mp4`)
     const encoded = join(scratch, `${width}x${height}.mp4`)
-    execFileSync(
-      'ffmpeg',
-      ['-v', 'error', '-y', '-i', recording, '-ss', start.toFixed(2), '-t', length.toFixed(2), '-an', '-vf', `scale=${width}:${height},fps=30`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', encoded],
-    )
+    const scaled = (input: number, name: string) => `[${input}:v]scale=${width}:${height},fps=30,format=yuv420p[${name}]`
+    execFileSync('ffmpeg', [
+      '-v', 'error', '-y',
+      '-loop', '1', '-t', String(coverSeconds), '-i', `${outputFolder}/${cover}`,
+      '-ss', start.toFixed(2), '-t', length.toFixed(2), '-i', recording,
+      '-filter_complex', `${scaled(0, 'cover')};${scaled(1, 'play')};[cover][play]concat=n=2:v=1:a=0[out]`,
+      '-map', '[out]', '-an', '-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', encoded,
+    ])
     renameSync(encoded, file)
 
     const result = probe(file)

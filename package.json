@@ -20,6 +20,7 @@
     "levels:check": "node tools/levels/check-levels.ts",
     "release:check": "node tools/release/check.ts",
     "release:package": "node tools/release/package.ts",
+    "media:covers": "node tools/release/covers.ts",
     "media:video": "node tools/release/video.ts",
     "media:screens": "node tools/release/screens.ts"
   },
