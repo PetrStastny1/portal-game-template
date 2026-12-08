@@ -57,7 +57,7 @@ const music = section('Music')
 music.append(...(Object.keys(musicFiles) as (keyof typeof musicFiles)[]).map((track) => button(track, () => audio.playMusic(track))))
 music.append(button('stop', () => audio.playMusic(null)))
 const missing = document.createElement('p')
-missing.textContent = `Loops are read from public/audio/<name>.ogg or .m4a (${Object.values(musicFiles).join(', ')}); a missing file stays silent.`
+missing.textContent = `Loops are read from public/audio/<name>.ogg or .m4a and registered in musicFiles (src/audio/index.ts); the template registers none, so ${Object.keys(musicFiles).length === 0 ? 'no track is available' : 'only the registered tracks play'}.`
 music.append(missing)
 
 const switches = section('Switches')

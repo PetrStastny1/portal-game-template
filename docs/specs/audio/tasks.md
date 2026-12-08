@@ -7,4 +7,4 @@
 - [x] `sounds.html` + `src/dev/sounds.ts` (WP3)
 - [ ] Napojení v `main.ts`: `unlock` z prvního vstupu, `hidden`, `ad`, `portal`, přepínače v nastavení (WP4)
 - [ ] E2E smoke `sounds.html` v `e2e/` (WP4, mimo hranice WP3)
-- [ ] Hra dodá hudební smyčky do `public/audio/` a případné vlastní efekty (hra)
+- [ ] Hra dodá hudební smyčky (`.ogg` i `.m4a`) do `public/audio/`, zapíše je do `musicFiles` v `src/audio/index.ts` a případné vlastní efekty (hra)

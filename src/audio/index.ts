@@ -2,8 +2,11 @@ import type { AudioService, Effect, MusicTrack } from './contract.ts'
 import { effectRecipes, type SoundKit } from './effects.ts'
 import { createMuting } from './muting.ts'
 
-/** File names of the music loops in `public/audio/` (without the extension). A game supplies its own files. */
-export const musicFiles: Record<MusicTrack, string> = { menu: 'menu-loop', gameplay: 'gameplay-loop' }
+/**
+ * File names of the music loops in `public/audio/` (without the extension). The template ships no music, so the map is
+ * empty and every track stays silent without a request. A game adds its tracks here together with the files.
+ */
+export const musicFiles: Partial<Record<MusicTrack, string>> = {}
 
 const musicLevel = 0.5
 const effectsLevel = 0.7
@@ -50,11 +53,13 @@ export function createAudio(musicBaseUrl: string): AudioService {
   let extension: 'ogg' | 'm4a' | undefined
 
   // The element is made on the first play: some engines fetch the file as soon as it exists.
-  function player(current: Graph, track: MusicTrack): Player {
+  function player(current: Graph, track: MusicTrack): Player | undefined {
+    const file = musicFiles[track]
+    if (file === undefined) return undefined
     const existing = current.players[track]
     if (existing) return existing
     extension ??= new Audio().canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'
-    const element = new Audio(`${musicBaseUrl}audio/${musicFiles[track]}.${extension}`)
+    const element = new Audio(`${musicBaseUrl}audio/${file}.${extension}`)
     element.loop = true
     element.preload = 'none'
     // A gain node mutes the element on iOS, which ignores `element.volume`.
@@ -96,6 +101,7 @@ export function createAudio(musicBaseUrl: string): AudioService {
     }
     if (wantedTrack === null) return
     const entry = player(graph, wantedTrack)
+    if (!entry) return
     if (muting.musicAudible) startPlayer(entry, now)
     else stopPlayer(entry, now)
   }

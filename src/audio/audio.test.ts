@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { createAudio } from './index.ts'
+import { createAudio, musicFiles } from './index.ts'
 
 // Web Audio and media elements are browser APIs, so the test replaces them with recorders.
 class FakeParam {
@@ -106,10 +106,12 @@ beforeEach(() => {
   contexts = []
   elements = []
   playRejection = undefined
+  Object.assign(musicFiles, { menu: 'menu-loop', gameplay: 'gameplay-loop' })
   Object.assign(globalThis, { AudioContext: FakeContext, Audio: FakeAudio })
 })
 
 afterEach(() => {
+  for (const track of Object.keys(musicFiles)) Reflect.deleteProperty(musicFiles, track)
   Reflect.deleteProperty(globalThis, 'AudioContext')
   Reflect.deleteProperty(globalThis, 'Audio')
 })
@@ -232,5 +234,16 @@ test('a refusal outside a gesture is retried by the next unlock', async () => {
   await wait(10)
   playRejection = undefined
   audio.unlock()
+  assert.equal(elements[0].paused, false)
+})
+
+test('a track without a registered file creates no element and stays silent', () => {
+  Reflect.deleteProperty(musicFiles, 'menu')
+  const audio = createAudio('/')
+  audio.unlock()
+  audio.playMusic('menu')
+  assert.equal(elements.length, 0)
+  audio.playMusic('gameplay')
+  assert.equal(elements.length, 1)
   assert.equal(elements[0].paused, false)
 })
