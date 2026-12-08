@@ -62,3 +62,10 @@ Jen vývojové: vite, typescript, oxlint, @playwright/test, @types/node.
 Seznam v `docs/plan/STATUS.md`, mimo jiné: `levels:check` neběží v CI; po selhání startu se nezruší rozdělaná instance hry; portálový build obsahuje i adresu druhého portálu; nástroje pro média nejdou spustit souběžně s `npm run dev`; drobnosti vzhledu (okno nastavení na titulu, šipka výběru jazyka, chybové okno na šířku).
 
 
+
+# Doplněk 2026-12-08: Petrova rozhodnutí po zamítnutí Parcel Pull
+- Interstitial ve výchozím nastavení: ne po úrovních 1–5, nejvýš 1× za 3 přechody „Next level“, nejdřív 180 s od předchozí žádosti, nikdy po prohře; hra přepíše v `gameConfig.interstitial` (a2d11c6, c744d84).
+- Denní odměna se při zavření okna (křížek, Esc, klik mimo) připíše (a2d11c6).
+- Checklist a README: povinné srovnání vzhledu s 10 nedávno schválenými hrami ze stejné kategorie (`docs/design/COMPARISON.md`) a pravidla vzhledu jako kontrolní body (a2d11c6).
+- Úvodní obrazovka: volitelný háček `createTitleScene` pro scénu hry, velké Play, ikonová tlačítka, bez statistik; nízká obrazovka na šířku se vejde (01b7e4f, e0ce6b9).
+- Kontroly: review bez blocker/major (minory opraveny), CI zelené na e0ce6b9, Pages nasazené.
