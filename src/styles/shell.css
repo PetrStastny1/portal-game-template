@@ -1,0 +1,281 @@
+/* Screens and windows of the shell. Values come only from tokens.css. */
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--label);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), opacity var(--duration-fast) var(--ease);
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--fill-strong);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* A panel over the backdrop: the only translucent surface of the shell. */
+.sheet {
+  box-sizing: border-box;
+  width: min(100%, var(--sheet-max-width));
+  max-height: 100%;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--material-sheet);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+/* Level select */
+
+.level-select .sheet {
+  /* Height of everything around the grid, so the tiles can size themselves to what the window leaves. */
+  --chrome: calc(var(--screen-inset-block) + 2 * var(--space-6) + 2 * var(--hit-target) + 2 * var(--space-4));
+  --columns: 5;
+  --gap: var(--space-3);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'back title stars'
+    'pager pager pager'
+    'grid grid grid';
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-4);
+}
+
+.level-select .back {
+  grid-area: back;
+}
+
+.sheet-title {
+  grid-area: title;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-bold);
+}
+
+.total-stars {
+  grid-area: stars;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline: var(--space-3);
+  min-height: var(--hit-target);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.total-stars .icon {
+  width: 20px;
+  height: 20px;
+  fill: var(--star);
+  stroke: var(--star);
+}
+
+.world-pager {
+  grid-area: pager;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.world-heading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.world-title {
+  font-size: var(--text-title-3);
+  font-weight: var(--weight-semibold);
+}
+
+.page-dots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.page-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--fill-strong);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.page-dots span.current {
+  background: var(--label);
+}
+
+.level-grid {
+  --rows: round(up, var(--tiles) / var(--columns), 1);
+  --tile: min(
+    var(--tile-max),
+    (100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns),
+    (100dvh - var(--chrome) - (var(--rows) - 1) * var(--gap)) / var(--rows)
+  );
+  grid-area: grid;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--tile));
+  grid-auto-rows: var(--tile);
+  gap: var(--gap);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-grid.turning {
+  animation: turn-page var(--duration) var(--ease);
+}
+
+@keyframes turn-page {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+.level-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 12% 0 14%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--separator);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+.level-tile:active:not([aria-disabled]) {
+  transform: scale(0.96);
+}
+
+.level-number {
+  font-size: calc(var(--tile) * 0.34);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.tile-stars .icon {
+  width: calc(var(--tile) * 0.17);
+  height: calc(var(--tile) * 0.17);
+  fill: var(--star-empty);
+  stroke: none;
+}
+
+.tile-stars .icon.earned {
+  fill: var(--star);
+}
+
+.level-tile[data-state='next'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: none;
+}
+
+.level-tile[data-state='next'] .tile-stars .icon {
+  fill: var(--star-empty-on-accent);
+}
+
+.level-tile[data-state='next']:focus-visible {
+  outline-color: var(--label);
+}
+
+.level-tile[data-state='locked'] {
+  background: var(--fill);
+  box-shadow: none;
+  color: var(--label-tertiary);
+  cursor: default;
+}
+
+.level-tile[data-state='locked'] .level-number {
+  font-size: calc(var(--tile) * 0.24);
+  font-weight: var(--weight-medium);
+}
+
+.level-tile[data-state='locked'] .icon-lock {
+  width: calc(var(--tile) * 0.2);
+  height: calc(var(--tile) * 0.2);
+}
+
+@media (hover: hover) {
+  .level-tile:not([aria-disabled]):hover {
+    background: color-mix(in srgb, var(--surface) 92%, var(--label));
+  }
+
+  .level-tile[data-state='next']:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--label));
+  }
+}
+
+/* Phones on their side: one header row and a wide grid, so the tiles keep their size in the short window. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .level-select .sheet {
+    --chrome: calc(var(--screen-inset-block) + 2 * var(--space-4) + var(--hit-target) + var(--space-3));
+    --columns: 10;
+    --gap: var(--space-2);
+    width: min(100%, var(--sheet-max-width-wide));
+    padding: var(--space-4);
+    grid-template-areas:
+      'back pager stars'
+      'grid grid grid';
+    row-gap: var(--space-3);
+  }
+
+  .world-pager {
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    gap: var(--space-6);
+  }
+
+  .level-select .sheet-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
