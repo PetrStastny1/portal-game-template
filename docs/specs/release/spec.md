@@ -12,7 +12,7 @@ Portálové buildy, kontrola balíčku, balíček k nahrání, videa a snímky, 
 
 ### R2 Kontrola portálové složky
 
-`release:check [složka…]` (výchozí tři portálové složky) hlásí chybu a končí nenulovým kódem, když chybí `index.html` v kořeni, je v HTML/CSS/JS absolutní cesta nebo adresa mimo oficiální SDK portálů, je souborů víc než 1 500, velikost přes 50 MB, soubor `sounds.html`, source mapa nebo text `__gameTest`. Nad 20 MB jen varuje.
+`release:check [složka…]` (výchozí tři portálové složky) hlásí chybu a končí nenulovým kódem, když chybí `index.html` v kořeni, je v HTML, CSS, JS, SVG, JSON nebo `.webmanifest` absolutní cesta (včetně každého kandidáta v `srcset`/`imagesrcset` a hodnot `src`, `href`, `url`, `start_url`, `scope`, `action` v JSON a manifestu) nebo adresa mimo oficiální SDK portálů, je souborů víc než 1 500, velikost přes 50 MB, soubor `sounds.html`, source mapa nebo text `__gameTest`. Nad 20 MB jen varuje.
 
 - **Scénář:** Dobrá složka projde bez chyb; každé porušení má vlastní test a hlášku. Ověřuje `tools/release/check.test.ts`.
 

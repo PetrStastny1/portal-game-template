@@ -21,7 +21,9 @@ The game layer is separated by a renderer-independent contract (`src/game/contra
 3. Replace the demo game. Create `src/<yourgame>/` (copying `src/demo/` is a fine start); it implements `GameDefinition` from `src/game/contract.ts` (create, start level, pause, resize, destroy, report the outcome, optionally `playSolution` for videos). In `src/game/index.ts` change the export to `export { yourGame as game } from '../<yourgame>/index.ts'`; nothing else imports the game. Then delete `src/demo/` and handle everything that depended on it:
    - `src/demo/rules.test.ts`: move it next to your rules and rewrite it, or delete it.
    - `e2e/demo.spec.ts`: rewrite it against your board (it imports the demo's `board.ts`, `rules.ts`, `levels.json` and `index.ts`), or delete it. Then fix the comment in `e2e/smoke.spec.ts` that points to it.
-4. Levels: put the rules into a `Puzzle` (`tools/levels/contract.ts`) and a campaign file like `src/demo/levels/campaign.ts`. In `tools/levels/campaigns.ts` replace the demo import and the demo entry with yours (`{ settings: yourCampaign, levelCount: yourLevels.length }`). Two tests still import the demo campaign: `tools/levels/verify.test.ts` (the "verification reports broken files" test) and `tools/levels/campaign.test.ts` (the 120-level demo curve). Point both at your campaign and adapt the numbers and element names, or delete the demo-specific tests; the generic tests there stay. Then `npm run levels:generate` writes `levels.json` and `npm run levels:verify` checks every solution. `npm run levels:verify`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must all pass before the next step; `grep -rn "src/demo\|demo/" src tools e2e` must find no import of the demo.
+   - `e2e/smoke.spec.ts` runs your real game and expects it to draw into a `<canvas>` inside `.game-host`, sized to the host times `devicePixelRatio` (the first, second and last test wait for that canvas). A canvas or WebGL game (Three.js with `setPixelRatio`) passes as it is. A game drawn with DOM elements changes the `.game-host canvas` locators to an element of its own and drops the backing-size checks. The level count and `playSolution` come from the game itself: the test refuses level `levelCount + 1` and accepts a game without `playSolution`.
+   - Nothing else in `e2e/` needs a change: `screens`, `level-select`, `frame` and `portal` run the shell around the contract-only test game (`e2e/support/testGame.ts`) and read the game's name and storage key from `src/config.ts`.
+4. Levels: put the rules into a `Puzzle` (`tools/levels/contract.ts`) and a campaign file like `src/demo/levels/campaign.ts`. In `tools/levels/campaigns.ts` replace the demo import and the demo entry with yours (`{ settings: yourCampaign, levelCount: yourLevels.length }`). Two test files still import the demo campaign: `tools/levels/verify.test.ts` (the "verification reports broken files" test) and `tools/levels/campaign.test.ts` (the first two tests: the 120-level demo curve and the same seed). Point them at your campaign and adapt the numbers and element names, or delete the demo-specific tests; the generic tests there stay. Then `npm run levels:generate` writes `levels.json`, `npm run levels:verify` checks every solution (it is part of `npm test` and does not generate again) and `npm run levels:check` confirms that `levels.json` is exactly what `levels:generate` writes; run it after every change to the rules, the generator or the campaign settings. `npm run levels:verify`, `npm run levels:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` must all pass before the next step; `grep -rn "src/demo\|demo/" src tools e2e` must find no import of the demo.
 5. Graphics and background: draw in your game; replace `src/assets/backdrop-landscape.svg` and `backdrop-portrait.svg`; recolour the shell in `src/styles/tokens.css`. Rules: `docs/design/README.md`.
 6. Music: put `.ogg` and `.m4a` files into `public/audio/` and list them in `musicFiles` in `src/audio/index.ts`. Sound effects are synthesized; try them at `/sounds.html` in development.
 7. Texts: add keys to both `src/i18n/en.json` and `cs.json` (the test requires the same keys); never write player-facing text in code.
@@ -44,7 +46,7 @@ With `PORT` set, Vite fails instead of moving to another port, so parallel copie
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server (`PORT`) |
-| `npm run lint`, `typecheck`, `test` | oxlint, TypeScript, unit tests (including level verification) |
+| `npm run lint`, `typecheck`, `test` | oxlint, TypeScript, unit tests (including `levels:verify`) |
 | `npm run test:e2e` | Playwright in Chromium and WebKit; own dev server on `E2E_PORT` (default 43210) |
 | `npm run build` | GitHub Pages build to `dist/` (base path from `src/config.ts`); empties `dist/` |
 | `npm run build:crazygames` | CrazyGames Basic Launch (no ads) to `dist/crazygames/` |
@@ -55,13 +57,15 @@ With `PORT` set, Vite fails instead of moving to another port, so parallel copie
 | `npm run release:package -- <target>` | Builds one target and copies it to `release/<id>-<target>-<date>-<commit>/` |
 | `PORT=<port> npm run media:video -- --level <n>` | Records the two preview videos to `release/media/` |
 | `PORT=<port> npm run media:screens -- --level <n>` | Takes title, level select and level screenshots to `release/media/` |
-| `npm run levels:generate`, `levels:verify` | Level tools |
+| `npm run levels:generate` | Generates every registered campaign and writes its `levels.json` |
+| `npm run levels:verify` | Checks the delivered levels without generating them again (part of `npm test`) |
+| `npm run levels:check` | Fails when a `levels.json` differs from what `levels:generate` writes |
 
 `.env.example` lists every environment variable. Every parallel copy needs its own `PORT` and `E2E_PORT`.
 
 ## Portal builds
 
-Each portal target is a FOLDER with `index.html` in its root and relative paths only (CrazyGames does not take a ZIP). `npm run build` writes to `dist/` and empties it, so it must run before the portal builds, which write to `dist/<target>/` and empty only their own folder. `build:all` and CI keep this order. `release:check` then fails with a clear message on: missing `index.html`, absolute paths or addresses other than the official SDK scripts, more than 1 500 files, more than 50 MB (warning above 20 MB), `__gameTest` hooks, `sounds.html` and source maps. `release:package` builds one target, copies it to `release/` and runs the same check.
+Each portal target is a FOLDER with `index.html` in its root and relative paths only (CrazyGames does not take a ZIP). `npm run build` writes to `dist/` and empties it, so it must run before the portal builds, which write to `dist/<target>/` and empty only their own folder. `build:all` and CI keep this order. `release:check` then fails with a clear message on: missing `index.html`, absolute paths (in HTML, CSS, JS, SVG, JSON and web manifests, every `srcset` candidate included) or addresses other than the official SDK scripts, more than 1 500 files, more than 50 MB (warning above 20 MB), `__gameTest` hooks, `sounds.html` and source maps. `release:package` builds one target, copies it to `release/` and runs the same check.
 
 ## Preview videos and screenshots
 

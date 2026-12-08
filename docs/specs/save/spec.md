@@ -36,9 +36,9 @@ Neplatný JSON nebo jiný tvar než objekt dá výchozí profil bez `firstVisit`
 
 ### R6 Výsledky a odemčení
 
-`recordWin` drží nejvíc hvězd a nejlepší skóre podle `betterScore` (`lower`/`higher`) a zvedne `unlockedLevel` nejméně na `level + 1`, nejvýš na `levelCount`. Uložené `unlockedLevel` nad `levelCount` se při čtení sníží na `levelCount`.
+`recordWin` drží nejvíc hvězd a nejlepší skóre podle `betterScore` (`lower`/`higher`) a zvedne `unlockedLevel` nejméně na `level + 1`, nejvýš na `levelCount`. Při čtení je `unlockedLevel` vyšší z uložené hodnoty a úrovně za nejvyšší vyhranou, oříznuté na `levelCount` aktuální hry. Když hra po vydání přidá úrovně, hráč, který vyhrál poslední dřívější úroveň, má další novou odemčenou, přestože uložená hodnota byla oříznutá na dřívější počet.
 
-- **Scénář:** `a win keeps the most stars and the better score …`, `a stored unlocked level above the level count is lowered when read`.
+- **Scénář:** `a win keeps the most stars and the better score …`, `a stored unlocked level above the level count is lowered when read`, `after an update raises the level count, the level after the last won one is unlocked`.
 
 ### R7 Mince a denní odměna
 
@@ -51,3 +51,15 @@ Neplatný JSON nebo jiný tvar než objekt dá výchozí profil bez `firstVisit`
 `updateSettings`, `recordWin`, `addCoins`, `claimDaily` a `setGameData` profil hned zapíšou; další start je přečte.
 
 - **Scénář:** `every change is written at once and read back by the next start`.
+
+### R9 Víc karet
+
+Hra otevřená ve dvou kartách sdílí jedno úložiště. Každá změna se proto aplikuje na profil, jak je právě uložený, ne na kopii karty, a nepřepíše postup, nastavení, mince ani denní odměnu uložené jinou kartou. `profile` karty se obnoví jen změnou, ne průběžně. Výjimky: po selhaném zápisu (`persistent: false`) je základem kopie v paměti, protože v úložišti chybí její poslední změny; když jiná karta s novějším buildem uložila profil vyšší verze, karta přestane zapisovat (`persistent: false`, R4).
+
+- **Scénář:** `a change in one tab keeps what another tab saved meanwhile`, `the daily reward cannot be claimed twice in two tabs`, `a tab stops writing once a newer build in another tab saved the profile`.
+
+### R10 Přihlášení na CrazyGames
+
+Šablona na přihlášení ani odhlášení během relace nereaguje, protože stránku načte znovu CrazyGames: „If you rely on the data module or automatic progress save, our system automatically reloads the game in case of a login.“ a „A log out doesn't trigger the auth listeners, since the entire page is refreshed when the player logs out.“ ([User module, Auth listener](https://docs.crazygames.com/sdk/user/), ověřeno 2026-12-08). Co je v `SDK.data` po novém načtení, řídí SDK ([Data module](https://docs.crazygames.com/sdk/data/)): po přihlášení načte data účtu, a když účet pro hru data nemá, přenese na něj data hosta; po odhlášení vrátí data hosta. Nový start pak čte `SDK.data` jako každý jiný (R1) a profil účtu se z `localStorage` nepřepíše (R2).
+
+- **Scénář:** `a local profile moves to an empty portal store once and stays unchanged in localStorage` (portálové úložiště s profilem se z `localStorage` nepřepíše).

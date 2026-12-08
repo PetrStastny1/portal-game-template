@@ -50,9 +50,11 @@ Typy: `src/save/contract.ts`. Implementace: WP2. Volá: `src/main.ts`, shell, he
 - Přenos: když je `portalStore` prázdný a v `localStorage` profil je, jednou ho zkopíruje. Přenos, který selže, se při dalším startu zopakuje; `localStorage` zůstává beze změny.
 - Verze: `profileVersion`. Starší profil projde migracemi po verzích. Profil novější verze se nečte ani nepřepíše (hráč dostane výchozí profil v paměti, `persistent: false`).
 - Poškozená data (neplatný JSON, špatné typy) nespadnou: neplatné části se nahradí výchozími hodnotami, platné zůstanou. `codec.parse` dostane uloženou část `game` a nikdy nevyhodí.
-- `SaveOptions` dodá `src/main.ts`: `betterScore` převezme z `game.betterScore` (definované jen v `GameDefinition`), `levelCount` je počet úrovní ve výběru (`game.levelCount`, v dev `__gameTestLevelCount`). Uložené `unlockedLevel` vyšší než `levelCount` se při čtení sníží na `levelCount`.
-- Výchozí profil: všechna nastavení zapnutá, `language` chybí, `results` prázdné, `unlockedLevel: 1`, `coins: 0`, `firstVisit` = `options.today`, `game` = `codec.initial()`. `fresh` je `true`, jen když profil nebyl nalezen v žádném úložišti.
+- `SaveOptions` dodá `src/main.ts`: `betterScore` převezme z `game.betterScore` (definované jen v `GameDefinition`), `levelCount` je počet úrovní ve výběru (`game.levelCount`, v dev `__gameTestLevelCount`). Při čtení je `unlockedLevel` vyšší z uložené hodnoty a úrovně za nejvyšší vyhranou, oříznuté na `levelCount` aktuální hry (po přidání úrovní se odemkne další za poslední vyhranou).
+- Výchozí profil: všechna nastavení zapnutá, `language` chybí, `results` prázdné, `unlockedLevel: 1`, `coins: 0`, `firstVisit` = `options.today`, `game` = `codec.initial()`. `fresh` je `true`, když profil nebyl nalezen, a také když úložiště nejde přečíst (o dřívějším profilu nic nevíme).
 - Každá změna se hned zapíše. Když zápis selže, změna platí v paměti a `persistent` je `false`.
+- Víc karet: každá změna se aplikuje na profil, jak je právě uložený, takže nepřepíše, co mezitím uložila jiná karta. `profile` se obnoví jen změnou.
+- Přihlášení a odhlášení na CrazyGames načte stránku znovu (SDK), šablona na ně nereaguje; podrobně `docs/specs/save/spec.md`, R10.
 - `recordWin`: hvězdy se drží nejvyšší, skóre nejlepší podle `betterScore`, `unlockedLevel` nejméně `level + 1`, ale nejvýš `levelCount`.
 - Denní odměna: `dailyRewardCoins` (7 dní). `dailyOffer(today)`: když byla poslední odměna včera, nabízí další den řady (po 7. dni zase 1.); když dnes nebo „v budoucnu“ (posunuté hodiny), `claimable: false`; jinak den 1. `claimDaily` připíše mince a vrátí je, podruhé týž den vrátí 0. Okno se neukáže v den `firstVisit` (shell).
 
@@ -110,7 +112,7 @@ Typy: `tools/levels/contract.ts`. Implementace: WP5. Volá: skripty `levels:*`, 
 Všechno je čisté: bez DOM, bez hodin a bez `Math.random()`; náhoda přichází jako `Random` ze seedu.
 
 - Hra implementuje `LevelGame<Level, State, Move>`: `puzzle(level)` (`Puzzle<State, Move>` pro řešič), `elements(level)` (mechaniky úrovně), `fingerprint(level)` (shodný pro tutéž hádanku po zrcadlení, otočení, přebarvení), `candidate(random, elements)` a volitelně `difficulty(metrics)`.
-- Obecné nástroje v `tools/levels/` (WP5): řešič `solve(puzzle, options): SolveResult<Move>` projde celý dosažitelný graf až do `maxStates` a změří `DifficultyMetrics`; generátor (kandidáti → řešení → metriky → odstranění duplicit podle otisku) vrací `LevelDescription<Level>`; řazení podle obtížnosti s plynulou křivkou a s `ElementPlan` vrací `CampaignLevel<Level>[]`; ověření dodaných úrovní (`levels:verify`) je test v `tools/levels/**/*.test.ts`, takže ho spouští i `npm test`.
+- Obecné nástroje v `tools/levels/` (WP5): řešič `solve(puzzle, options): SolveResult<Move>` projde celý dosažitelný graf až do `maxStates` a změří `DifficultyMetrics`; generátor (kandidáti → řešení → metriky → odstranění duplicit podle otisku) vrací `LevelDescription<Level>`; řazení podle obtížnosti s plynulou křivkou a s `ElementPlan` vrací `CampaignLevel<Level>[]`; ověření dodaných úrovní (`levels:verify`) je test v `tools/levels/**/*.test.ts`, takže ho spouští i `npm test`; kampaň znovu negeneruje. Shodu souboru s výstupem `levels:generate` ověřuje samostatný skript `levels:check` mimo `npm test`.
 - Úroveň nad limitem stavů (`kind: 'limit'`) se vyřadí, nikdy se nehádá.
 - Řešení počítají jen nástroje `levels:*` a ukládají je do dat úrovní. Hra za běhu z `tools/` nic neimportuje (kromě typů), řešič ani generátor nespouští.
 

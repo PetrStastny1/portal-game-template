@@ -3,6 +3,7 @@
 
 import { test as base, expect, type Page } from '@playwright/test'
 import type { AdOutcome, GameEvent } from '../../src/platform/contract.ts'
+import { profileKey } from '../../src/save/profile.ts'
 import type { LocalDate, Profile } from '../../src/save/contract.ts'
 import type { TestGameFailures } from './testGame.ts'
 
@@ -24,7 +25,7 @@ export const test = base.extend<{ errors: string[] }>({
   ],
 })
 
-export const profileKey = 'portal-game-template.profile'
+export { profileKey }
 
 export function profile(change: Partial<Profile<null>> = {}): Profile<null> {
   return {

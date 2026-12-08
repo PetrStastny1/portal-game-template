@@ -51,6 +51,26 @@ test('absolute paths in HTML, CSS and JS fail', () => {
   assert.match(errorsOf({ 'assets/index-a1.js': 'load("/assets/sound.mp3")' }).join('\n'), /index-a1\.js: absolute path \/assets\/sound\.mp3/)
 })
 
+test('every absolute candidate of a srcset fails, relative ones do not', () => {
+  const errors = errorsOf({
+    'index.html': '<img srcset="./a.png 1x, /b.png 2x,\n  /c.png 480w" src="./a.png"><link rel="preload" as="image" imagesrcset="/d.webp 2x">',
+  }).join('\n')
+  assert.match(errors, /absolute path \/b\.png/)
+  assert.match(errors, /absolute path \/c\.png/)
+  assert.match(errors, /absolute path \/d\.webp/)
+  assert.doesNotMatch(errors, /\/a\.png/)
+  assert.deepEqual(errorsOf({ 'index.html': '<img srcset="./a.png 1x, assets/b.png 2x" src="./a.png">' }), [])
+})
+
+test('absolute paths in SVG, JSON and web manifest files fail', () => {
+  assert.match(errorsOf({ 'favicon.svg': '<svg><image xlink:href="/sprite.png"/></svg>' }).join('\n'), /favicon\.svg: absolute path \/sprite\.png/)
+  assert.match(errorsOf({ 'assets/levels.json': '{"image":"/assets/level.webp"}' }).join('\n'), /levels\.json: absolute path \/assets\/level\.webp/)
+  const manifest = errorsOf({ 'site.webmanifest': '{"start_url": "/", "icons": [{"src": "/icon-192.png"}]}' }).join('\n')
+  assert.match(manifest, /site\.webmanifest: absolute path \/(\n|$)/)
+  assert.match(manifest, /site\.webmanifest: absolute path \/icon-192\.png/)
+  assert.deepEqual(errorsOf({ 'site.webmanifest': '{"start_url": "./", "icons": [{"src": "icon-192.png"}]}' }), [])
+})
+
 test('an address outside the official SDK hosts fails, an SDK address does not', () => {
   assert.match(errorsOf({ 'assets/index-a1.js': 'fetch("https://example.com/api")' }).join('\n'), /external address https:\/\/example\.com/)
   assert.deepEqual(errorsOf({ 'assets/index-a1.js': 'import("https://game-cdn.poki.com/scripts/v2/poki-sdk.js")' }), [])

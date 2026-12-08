@@ -79,13 +79,17 @@ export interface DailyOffer {
 /**
  * The profile in memory with every change written through to the store at once. Reads never throw: missing,
  * corrupted or blocked storage gives the default profile, and `persistent` then tells the player that progress may
- * be lost.
+ * be lost. Every change applies to the profile as currently stored, so it keeps what another tab of the game saved
+ * meanwhile; `profile` itself is refreshed only by a change.
  */
 export interface SaveService<GameData> {
   readonly profile: Readonly<Profile<GameData>>
   /** False when the store cannot be written; changes then live only until the page closes. */
   readonly persistent: boolean
-  /** True when no profile was found at start, the player's very first launch. */
+  /**
+   * True when no profile was found at start, the player's very first launch, and also when the store could not be
+   * read at all, since nothing is known about an earlier profile then.
+   */
   readonly fresh: boolean
 
   updateSettings(change: Partial<Settings>): void
@@ -112,8 +116,9 @@ export interface SaveOptions<GameData> {
   /** `game.betterScore`, passed on by `src/main.ts`. */
   betterScore: GameDefinition<GameData>['betterScore']
   /**
-   * The number of levels the level select shows (`game.levelCount`, or `__gameTestLevelCount` in development). A
-   * stored `unlockedLevel` above it is lowered to it when the profile is read.
+   * The number of levels the level select shows (`game.levelCount`, or `__gameTestLevelCount` in development). When
+   * the profile is read, `unlockedLevel` becomes the higher of the stored value and the level after the highest won
+   * one, lowered to this count, so levels added by an update unlock after the last won one.
    */
   levelCount: number
   /** Today's local date, recorded as `firstVisit` of a fresh profile. */

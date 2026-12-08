@@ -44,10 +44,23 @@ test('the development server serves the sound board', async ({ page }) => {
 test('the development control opens a level and plays its solution to the end', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.game-host canvas')).toBeVisible()
-
-  // That the playback really wins the level is checked against the game's own board in e2e/demo.spec.ts.
   await expect.poll(() => page.evaluate(() => window.__gameTestControl !== undefined)).toBe(true)
-  await expect(page.evaluate(() => window.__gameTestControl!.openLevel(2))).rejects.toThrow('outside')
+
+  // The dev server hands out the module the page already runs, so this is the game's own level count.
+  const levelCount = await page.evaluate(async (url) => {
+    const { game }: typeof import('../src/game/index.ts') = await import(url)
+    return game.levelCount
+  }, '/src/game/index.ts')
+  await expect(page.evaluate((level) => window.__gameTestControl!.openLevel(level), levelCount + 1)).rejects.toThrow('outside')
   await page.evaluate(() => window.__gameTestControl!.openLevel(1))
-  await page.evaluate(() => window.__gameTestControl!.playSolution())
+
+  // `playSolution` is optional: a game without it must be refused, not fail. That the playback really wins the level
+  // is checked against the game's own board in e2e/demo.spec.ts.
+  const playback = await page.evaluate(() =>
+    window.__gameTestControl!.playSolution().then(
+      () => 'played',
+      (error: Error) => error.message,
+    ),
+  )
+  expect(['played', 'The game has no playSolution']).toContain(playback)
 })

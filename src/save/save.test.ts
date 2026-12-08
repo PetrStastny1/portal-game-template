@@ -124,6 +124,52 @@ test('a stored unlocked level above the level count is lowered when read', () =>
   equal(createSave(options({ levelCount: 12 })).profile.unlockedLevel, 12)
 })
 
+test('after an update raises the level count, the level after the last won one is unlocked', () => {
+  const before = createSave(options({ levelCount: 3 }))
+  before.recordWin({ level: 3, stars: 2, score: 5 })
+  equal(before.profile.unlockedLevel, 3)
+
+  const updated = createSave(options({ levelCount: 5 }))
+  equal(updated.profile.unlockedLevel, 4)
+  equal(createSave(options({ levelCount: 2 })).profile.unlockedLevel, 2, 'still capped by the current level count')
+})
+
+test('a change in one tab keeps what another tab saved meanwhile', () => {
+  const first = createSave(options())
+  const second = createSave(options())
+
+  first.recordWin({ level: 1, stars: 3, score: 4 })
+  second.updateSettings({ music: false })
+  second.addCoins(5)
+  first.addCoins(2)
+
+  const saved = createSave(options()).profile
+  deepStrictEqual(saved.results[1], { stars: 3, best: 4 })
+  equal(saved.unlockedLevel, 2)
+  equal(saved.settings.music, false)
+  equal(saved.coins, 7)
+  deepStrictEqual(second.profile.results, saved.results, 'a change also brings the other tab up to date')
+})
+
+test('the daily reward cannot be claimed twice in two tabs', () => {
+  const first = createSave(options())
+  const second = createSave(options())
+  equal(first.claimDaily('2026-12-08', 1), dailyRewardCoins[0])
+  equal(second.claimDaily('2026-12-08', 1), 0)
+  equal(createSave(options()).profile.coins, dailyRewardCoins[0])
+})
+
+test('a tab stops writing once a newer build in another tab saved the profile', () => {
+  const save = createSave(options())
+  const newer = JSON.stringify({ version: profileVersion + 1, coins: 999 })
+  local.setItem(key, newer)
+  save.addCoins(3)
+
+  equal(save.persistent, false)
+  equal(save.profile.coins, 3)
+  equal(local.entries.get(key), newer)
+})
+
 test('corrupted JSON gives the default profile, not fresh, and is replaced by the next change', () => {
   local.setItem(key, '{"version":1,"coins":')
   const save = createSave(options())
@@ -153,7 +199,7 @@ test('invalid parts are replaced by defaults while valid parts stay', () => {
     version: profileVersion,
     settings: { music: false, effects: true, vibration: false },
     results: { 1: { stars: 3, best: 12 } },
-    unlockedLevel: 1,
+    unlockedLevel: 2,
     coins: 0,
     firstVisit: '2026-12-01',
     game: { moves: 0 },
