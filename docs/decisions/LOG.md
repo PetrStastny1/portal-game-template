@@ -32,3 +32,7 @@
 | 2026-12-08 | Mince za výhru | 5 mincí za každou hvězdu nad dosavadní maximum úrovně | Opakováním úrovně nejde farmit | manažer | ano |
 | 2026-12-08 | Interstitial | Při každém „Další úroveň“ (jen Full Launch a Poki), četnost omezuje SDK portálu | Portály řídí frekvenci samy | manažer | ano |
 | 2026-12-08 | Okno denní odměny | Jde zavřít bez vyzvednutí, ten den se při dalším startu ukáže znovu; okno výsledku 600 ms po výhře | Hráč nepřijde o odměnu; výhra je vidět ve hře | manažer | ano |
+| 2026-12-08 | Portálové složky a `npm run build` | `build` (Pages) maže `dist/`; portálové buildy se dělají až po něm (`build:all`, CI, README) | Bez zásahu do konfigurace Vite; pořadí je zapsané | manažer | ne |
+| 2026-12-08 | `release:package` | Vytvoří složku `release/<hra>-<cíl>-<datum>-<commit>[-dirty]/`, existující nepřepíše | Složka (ne ZIP) podle zadání; jasně dohledatelný commit | manažer | ne |
+| 2026-12-08 | Limit velikosti v `release:check` | Chyba nad 50 MB celkové velikosti, varování nad 20 MB | Konzervativnější než CrazyGames (50 MB počáteční stažení, 250 MB celkem); 3D hra s velkými modely může potřebovat úpravu | manažer | ano |
+| 2026-12-08 | Délka preview videa | Cíl ~15,6 s (rozmezí 15–20 s hlídá ffprobe), začíná 0,3 s po otevření hratelné úrovně, kratší řešení se opakuje/pokračuje další úrovní | Zadání 15–20 s, začít rovnou ve hře | manažer | ne |
