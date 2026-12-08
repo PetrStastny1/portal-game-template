@@ -13,8 +13,8 @@ Větev: `release/portal-game-template-v1`. Plán: `docs/plan/PLAN.md`.
 | WP5 demo-levels | hotovo, mergnuto | review: 1 major opraven (nástroje importovaly hru) |
 | WP6 release | hotovo, mergnuto | review: 1 major opraven (README nové hry) |
 
-## Blokované
-- Repozitář založil Petr, ale na GitHubu chybí výchozí větev pro PR a GitHub Pages nejsou zapnuté (deploy hlásí 404). Příkazy pro Petra předané řediteli. Do té doby nejde otevřít PR.
+## Pull request
+- PR #1 `release/portal-game-template-v1` → `main` otevřený; Pages zapnuté Petrem. Nemergovat (schvaluje Petr).
 
 ## Otevřené body (minor)
 - WP2: výběr v `src/platform/index.ts` (lokální adaptér, dev háček) nemá unit test; ověří e2e WP4 a `release:check`.
