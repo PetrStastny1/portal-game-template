@@ -120,12 +120,13 @@ const modal = createModal({
   background: () => [frame, title.element, levelSelect.element],
 })
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const services: GameServices<typeof save.profile.game> = {
   sound: { play: (effect) => audio.play(effect) },
   haptics: { pulse: (pattern) => haptics.pulse(pattern) },
   language: () => i18n.language,
   text,
-  prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  prefersReducedMotion: () => reducedMotion.matches,
   storage: {
     read: () => save.profile.game,
     write: (data) => save.setGameData(data),

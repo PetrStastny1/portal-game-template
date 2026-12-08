@@ -44,7 +44,7 @@ Stav: **schváleno a závazné** (arbitr, 2026-12-08; snímky klíčové obrazov
 
 Hra, která mění tokeny nebo obrázky pozadí, před vydáním zkontroluje kontrast textu na panelu:
 
-- Text `--label` (4,5 : 1) i `--label-secondary` (4,5 : 1) na `--material-sheet` nad nejtmavším místem obou pozadí, a to i pod ztmavením `--scrim` (okna). Šablona má `--label-secondary` na nejhorším místě okna ≈ 5 : 1.
+- Text `--label` (4,5 : 1) i `--label-secondary` (4,5 : 1) na `--material-sheet` nad nejtmavším místem obou pozadí, a to i pod ztmavením `--scrim` (okna). Šablona má `--label-secondary` na nejhorším místě okna ≈ 5,3 : 1 (změřeno na snímcích 1366 × 768).
 - `--accent-contrast` na `--accent` (4,5 : 1), obrys hvězdy a ikona mincí (`--star-outline`, `--coin`) proti panelu (3 : 1).
 - Když kontrast nevychází, zvyš neprůhlednost `--material-sheet` nebo ztmav texty; panel nesmí být průhlednější, než dovolí nejtmavší pozadí.
 - Ověření: snímky na 1920 × 1080 a 390 × 844 a změření nejtmavšího pixelu písma proti nejsvětlejšímu pixelu panelu v jeho okolí.

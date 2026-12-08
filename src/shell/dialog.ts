@@ -111,6 +111,8 @@ export function createModal(options: ModalOptions): Modal {
       const focused = controls().indexOf(document.activeElement as HTMLElement)
       render()
       if (focused >= 0) controls()[focused]?.focus()
+      // Focus that left the window (an ad locked the page meanwhile) comes back to it.
+      else if (!sheet.contains(document.activeElement)) sheet.focus()
     },
     close() {
       if (element.hidden) return

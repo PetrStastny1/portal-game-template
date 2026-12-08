@@ -446,7 +446,8 @@ button {
   justify-items: center;
 }
 
-.window-body:empty {
+.window-body:empty,
+.window-actions:empty {
   display: none;
 }
 
@@ -633,4 +634,65 @@ button {
 .daily-day[data-state='today'] {
   background: var(--accent-tint);
   box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Phones on their side: windows put their content and their buttons side by side, so the main action stays in
+   view without scrolling. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .window {
+    width: min(100%, var(--sheet-max-width));
+    padding: var(--space-4);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    grid-template-areas:
+      'header header'
+      'body actions';
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .window:has(.window-body:empty) {
+    width: min(100%, var(--sheet-max-width-narrow));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'actions';
+  }
+
+  .window:has(.window-actions:empty) {
+    width: min(100%, var(--sheet-max-width-narrow));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'body';
+  }
+
+  .window-header {
+    grid-area: header;
+  }
+
+  .window-body {
+    grid-area: body;
+    gap: var(--space-3);
+  }
+
+  .window-actions {
+    grid-area: actions;
+  }
+
+  .daily-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .daily-day:last-child {
+    grid-column: auto;
+  }
+
+  .result-stars .icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .title-name {
+    padding-block: var(--space-2);
+  }
 }
