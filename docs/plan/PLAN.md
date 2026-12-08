@@ -19,7 +19,7 @@ Zdroje (jen čtení, nic v nich neměnit, nespouštět v nich build ani testy, n
 5. Na CrazyGames se profil ukládá přes `SDK.data` (Progress Save), jinde do `localStorage`; existující lokální postup se jednou přenese. Profil má verzi a migraci, poškozená data nespadnou.
 6. Jazyk se volí z jazyků prohlížeče (podporované `en`, `cs`), jinak angličtina; volba hráče má přednost. Všechny texty šablony jsou v obou jazycích.
 7. Audio: hudba a efekty mají oddělené přepínače, ztlumí se při reklamě, skryté kartě a portálovém ztlumení, efekty jsou syntetické přes Web Audio. `sounds.html` existuje jen ve vývoji (není v produkčních buildech).
-8. Vibrace: přepínač v nastavení se zobrazí jen na zařízení s `navigator.vibrate`.
+8. Vibrace: přepínač v nastavení se zobrazí jen na dotykovém zařízení s `navigator.vibrate`.
 9. Nastavení, pauza a denní odměna (7denní řada mincí; při úplně prvním spuštění se okno neukáže, Play vede rovnou do hry).
 10. Responzivní rozložení: pozadí vyplní celou obrazovku na šířku i na výšku bez rozmazaných pruhů po stranách, herní plocha vyplní rám; ověřeno na 1920×1080, 1366×768, 844×390 a 390×844.
 11. Výběr úrovní zvládne 100+ úrovní (světy/stránky), ukazuje zamčené, odemčené a dokončené úrovně s hvězdami; ověřeno se 120 úrovněmi.
