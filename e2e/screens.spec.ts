@@ -2,6 +2,7 @@
 // start error and the development control.
 
 import type { Page } from '@playwright/test'
+import { gameConfig } from '../src/config.ts'
 import { expect, openShell, platformSignals, profile, profileKey, test, testGameCalls } from './support/shell.ts'
 
 test.use({ locale: 'en-US' })
@@ -14,7 +15,7 @@ const returning = { testGame: true, today: '2026-12-01', stored: profile({ resul
 
 test('Play on the title screen opens the first level without a win', async ({ page }) => {
   await openShell(page, returning)
-  await expect(page.getByRole('heading', { name: 'Portal Game Template' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: gameConfig.name })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByLabel('Coins: 0')).toBeVisible()
   await page.getByRole('button', { name: 'Play' }).click()

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { gameConfig } from '../src/config.ts'
 import { expect, openShell, profile, test, testGameCalls } from './support/shell.ts'
 
 // 120 levels, the first 46 won, level 47 is next: the select opens on world 3 of 6. Today is the first visit, so no
@@ -86,7 +87,7 @@ test('the keyboard moves through the tiles and the worlds', async ({ page }) => 
 test('Back and Esc return to the title screen', async ({ page }) => {
   const screen = await openWithProgress(page)
   await screen.getByRole('button', { name: 'Back' }).click()
-  await expect(page.getByRole('heading', { name: 'Portal Game Template' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: gameConfig.name })).toBeVisible()
   await page.getByRole('button', { name: 'Levels' }).click()
   await expect(screen).toBeVisible()
   await page.keyboard.press('Escape')
