@@ -1,0 +1,31 @@
+[
+  {
+    "number": 1,
+    "level": {
+      "rows": [
+        ".....",
+        "D....",
+        "G.#..",
+        "....D",
+        "D..BS"
+      ]
+    },
+    "solution": [
+      "left",
+      "left",
+      "up"
+    ],
+    "elements": [
+      "gate"
+    ],
+    "introduces": "gate",
+    "fingerprint": ".........D..#.GD....SB..D",
+    "metrics": {
+      "solutionLength": 3,
+      "shortestSolutions": 1,
+      "states": 16,
+      "deadEndShare": 0,
+      "branching": 2
+    }
+  }
+]
