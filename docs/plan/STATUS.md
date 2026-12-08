@@ -8,9 +8,9 @@ Větev: `release/portal-game-template-v1`. Plán: `docs/plan/PLAN.md`.
 | WP1 foundation | hotovo, mergnuto | review 2 kola, nálezy opraveny |
 | WP2 platform-save | hotovo, mergnuto | review 1 kolo bez blocker/major |
 | WP3 audio-i18n | hotovo, mergnuto | review: 1 major opraven (404 hudby), 1 neplatný |
-| WP4 shell | v kontrole | vzhled schválen arbitrem |
+| WP4 shell | hotovo, mergnuto | review: 2 major + 1 opraveny; vizuální kontrola jen minor |
 | WP5 demo-levels | hotovo, mergnuto | review: 1 major opraven (nástroje importovaly hru) |
-| WP6 release | čeká | WP4, WP5 |
+| WP6 release | běží | |
 
 ## Blokované
 - Repozitář založil Petr, ale na GitHubu chybí výchozí větev pro PR a GitHub Pages nejsou zapnuté (deploy hlásí 404). Příkazy pro Petra předané řediteli. Do té doby nejde otevřít PR.
@@ -25,3 +25,8 @@ Větev: `release/portal-game-template-v1`. Plán: `docs/plan/PLAN.md`.
 - WP5: `src/demo/index.ts` má ~300 řádků, kontraktové části nejsou oddělené od logiky dema.
 - WP5: smoke test `playSolution` ověřuje jen, že nehodí chybu (výhru ověřuje `demo.spec.ts`).
 - WP5: hlídač importů v `tools/levels` nezachytí tranzitivní import hry.
+- WP4 vizuální: okno nastavení na desktopu nechává prosvítat titulní panel a tlačítko Play pod sebou.
+- WP4 vizuální: šipka nativního výběru jazyka se dotýká textu.
+- WP4 vizuální: chybové okno na telefonu na šířku má popis na střed a tlačítko vedle něj.
+- WP4: změna `devicePixelRatio` je ověřená jen podstrčenou událostí; `today` se určuje jednou při startu (přes půlnoc až po načtení).
+- WP4: během interstitialu je `currentLevel` ještě nastavené (nástroje videí reklamy nevolají).
