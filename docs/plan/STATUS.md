@@ -4,7 +4,7 @@ Větev: `release/portal-game-template-v1`. Plán: `docs/plan/PLAN.md`.
 
 | Balíček | Stav | Poznámka |
 |---|---|---|
-| Plán | čeká na arbitra | |
+| Plán | schválen arbitrem | |
 | WP1 foundation | čeká | |
 | WP2 platform-save | čeká | WP1 |
 | WP3 audio-i18n | čeká | WP1 |

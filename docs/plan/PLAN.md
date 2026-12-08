@@ -48,7 +48,8 @@ src/shell/               rám a pozadí, titulní obrazovka, výběr úrovní, n
 src/styles/              tokeny a styly šablony
 src/game/                kontrakt herní vrstvy (contract.ts) a výběr hry (index.ts)
 src/demo/                ukázková hra (canvas), její úrovně a napojení na nástroje úrovní
-src/dev/                 jen pro vývoj (sounds.html)
+src/dev/                 jen pro vývoj (skript zvukové stránky)
+sounds.html              vývojová zvuková stránka v kořeni (jako Parcel Pull), do produkčních buildů se nedostane; hlídá to release:check
 src/main.ts              start: platforma → úložiště → jazyk → audio → shell → hra
 tools/levels/            obecný řešič, generátor, ověření, řazení podle obtížnosti
 tools/release/           portálové buildy do složek, release:check, natáčení videí a snímků
@@ -72,7 +73,7 @@ Počet vývojářů: 6 balíčků, nejvýš 2 souběžně. Souběžně běží j
 Sdílenou konfiguraci (`package.json`, `.github/`, `vite.config.ts`, `tsconfig.json`, `playwright.config.ts`) mění WP1 a WP6; WP5 smí do `package.json` přidat jen skripty `levels:*`. Kontrakty (`src/*/contract.ts`, `docs/plan/API.md`) mění jen WP1; změna kontraktu v pozdějším balíčku jde přes manažera.
 
 ### WP1 foundation
-Založí projekt (Vite 8, TS 7, oxlint, node test, Playwright, `.nvmrc`, `.editorconfig`, `.env.example` s porty), `CLAUDE.md` + `AGENTS.md`, `docs/decisions/0001-stack.md`, CI (`ci.yml`) a `pages.yml` (push do `main` i `release/**`), dependabot. Navrhne všechny kontrakty jako TS typy s krátkou dokumentací v `docs/plan/API.md`: platforma, úložiště a profil, i18n, audio, haptika, herní vrstva (renderer-agnostic: host element, resize, pause/resume, destroy, výsledek úrovně, volitelné přehrání řešení pro video), řešič (`Puzzle<State, Move>`). Kostra `main.ts`, která připojí zástupnou hru do rámu, a smoke e2e.
+Založí projekt (Vite 8, TS 7, oxlint, node test, Playwright, `.nvmrc`, `.editorconfig`, `.env.example` s porty), `CLAUDE.md` + `AGENTS.md`, `docs/decisions/0001-stack.md`, CI (`ci.yml`) a `pages.yml` (push do `main` i `release/**`); Dependabot ne. Skript `test` předem zahrne ověření úrovní (`tools/levels/**/*.test.ts`), aby WP5 neměnil nic mimo skripty `levels:*`. Na začátku sepíše soupis opakujících se částí Parcel Pull, Dockside Jam a Postcard Trail (co se přebírá, odkud, co ne a proč) do `docs/plan/INVENTORY.md`; Dockside čte jen přes `git show release/dockside-jam-v1.4:<cesta>` nebo čtením souborů, bez přepínání větví a bez spouštění čehokoli. Navrhne všechny kontrakty jako TS typy s krátkou dokumentací v `docs/plan/API.md`: platforma, úložiště a profil, i18n, audio, haptika, herní vrstva (renderer-agnostic: host element, resize, pause/resume, destroy, výsledek úrovně, volitelné přehrání řešení pro video), řešič (`Puzzle<State, Move>`). Kostra `main.ts`, která připojí zástupnou hru do rámu, a smoke e2e.
 Kritéria: všechny kontroly projdou; kontrakty pokrývají kritéria celku 3–14 bez závislosti na DOM vykreslení hry; dev server a Playwright berou port z prostředí.
 
 ### WP2 platform-save
@@ -84,7 +85,7 @@ Výběr jazyka (prohlížeč → en), slovníky en/cs pro texty šablony, audio 
 Kritéria: kritéria celku 6, 7, 8 (strana služeb).
 
 ### WP4 shell
-Skill `ui-direction` (neutrální vzhled, který si hra přebarví tokeny; klíčová obrazovka = výběr úrovní, schválí arbitr přes manažera). Rám a fullscreen pozadí (na výšku a na šířku, `object-fit: cover`, žádné rozmazané boky), titulní obrazovka, výběr úrovní (světy po 20, stránkování, zámky, hvězdy), nastavení (hudba, efekty, vibrace jen když jsou, jazyk), pauza, výsledek úrovně, denní odměna (bez okna při prvním spuštění), napojení všech služeb v `main.ts`, e2e testy portálových pravidel a obrazovek.
+Skill `ui-direction` (neutrální vzhled, který si hra přebarví tokeny; klíčová obrazovka = výběr úrovní, schválí arbitr přes manažera; snímky 1920×1080, 1366×768, 844×390, 390×844, světlý i tmavý režim, pokud ho šablona má). Rám a fullscreen pozadí (na výšku a na šířku, `object-fit: cover`, žádné rozmazané boky), titulní obrazovka, výběr úrovní (světy po 20, stránkování, zámky, hvězdy), nastavení (hudba, efekty, vibrace jen když jsou, jazyk), pauza, výsledek úrovně, denní odměna (bez okna při prvním spuštění), napojení všech služeb v `main.ts`, e2e testy portálových pravidel a obrazovek.
 Kritéria: kritéria celku 4 (chování ve hře), 8, 9, 10, 11.
 
 ### WP5 demo-levels
@@ -93,7 +94,11 @@ Kritéria: kritéria celku 12, 13.
 
 ### WP6 release
 Portálové buildy do složek (`build:crazygames`, `build:crazygames:full`, `build:poki`), `release:check`, `release:package` (složka `release/<hra>-<cíl>-<datum>-<commit>/`), natáčení videí a snímků (`media:video`, `media:screens`; Playwright + ffmpeg), `docs/release/` (checklist, šablona formuláře podle `parcel-pull-balicky/crazygames-form-en.md`, QA odpovědi), README jak založit novou hru, rozšíření CI o buildy všech variant a `release:check`.
-Kritéria: kritéria celku 2, 14, 15, 16, 17.
+Kritéria: kritéria celku 2, 14, 15, 16, 17. `media:video` jde jen přes kontrakt přehrání řešení a nepředpokládá 2D; WebGL v headless Chromium (software rendering) zapíše do README jako známé omezení, ověří ho první 3D hra.
+
+## Specifikace
+
+Každý balíček založí nebo doplní `docs/specs/<oblast>/spec.md` (požadavky a ověřitelné scénáře) a `tasks.md` své oblasti podle akceptačních kritérií v `.handoff/TASK.md`; manažer je kontroluje při kontrole balíčku. Oblasti: `platform`, `save`, `i18n`, `audio`, `shell`, `game-contract`, `levels`, `release`.
 
 ## Kontrola
 
