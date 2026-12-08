@@ -10,7 +10,9 @@
     "lint": "oxlint --deny-warnings src tools e2e",
     "typecheck": "tsc",
     "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "levels:generate": "node tools/levels/write-levels.ts",
+    "levels:verify": "node --test tools/levels/verify.test.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
