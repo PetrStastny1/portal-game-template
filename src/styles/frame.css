@@ -1,11 +1,11 @@
 html,
 body {
   height: 100%;
-  margin: 0;
 }
 
 body {
-  background: #1d1d1f;
+  overflow: hidden;
+  background: var(--backdrop-fallback);
 }
 
 #app {
@@ -14,7 +14,22 @@ body {
   display: grid;
 }
 
+/* The picture covers the whole window in both orientations; cover crops instead of leaving blurred side bands. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .frame {
+  position: relative;
   display: grid;
   min-width: 0;
   min-height: 0;
@@ -24,4 +39,22 @@ body {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Hidden, not removed: the game keeps its size, so resize stays right while a menu covers it. */
+.frame[data-covered] .game-host {
+  visibility: hidden;
+}
+
+.screen {
+  --inset-top: max(var(--space-3), env(safe-area-inset-top));
+  --inset-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  /* Read by screens that size their content to the height the window leaves. */
+  --screen-inset-block: calc(var(--inset-top) + var(--inset-bottom));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--inset-top) max(var(--space-3), env(safe-area-inset-right)) var(--inset-bottom)
+    max(var(--space-3), env(safe-area-inset-left));
 }
