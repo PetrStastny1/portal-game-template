@@ -43,5 +43,10 @@
   "languageEn": "English",
   "languageCs": "Čeština",
   "on": "Zapnuto",
-  "off": "Vypnuto"
+  "off": "Vypnuto",
+  "pause": "Pozastavit",
+  "best": "Nejlepší: {best}",
+  "coinsEarned": "Získané mince: {coins}",
+  "day": "Den {day}",
+  "dailyRewardDouble": "Zdvojnásobit za reklamu"
 }

@@ -1,26 +1,20 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from '@playwright/test'
+import { expect, openShell, profile, test, testGameCalls } from './support/shell.ts'
 
-// 120 levels, the first 46 won, level 47 is next: the select opens on world 3 of 6.
+// 120 levels, the first 46 won, level 47 is next: the select opens on world 3 of 6. Today is the first visit, so no
+// daily reward window covers the title screen. The contract-only test game takes any level number.
 async function openWithProgress(page: Page) {
-  const results: Record<number, { stars: number; best: number }> = {}
+  const results: Record<number, { stars: 1 | 2 | 3; best: number }> = {}
   for (let level = 1; level <= 46; level++) results[level] = { stars: level === 41 ? 2 : 3, best: 10 }
-  const profile = { version: 1, settings: { music: true, effects: true, vibration: true }, results, unlockedLevel: 47, coins: 0, firstVisit: '2026-01-01', game: null }
-  await page.addInitScript((stored) => {
-    window.__gameTestLevelCount = 120
-    localStorage.setItem('portal-game-template.profile', stored)
-  }, JSON.stringify(profile))
-  await page.goto('/')
+  await page.addInitScript(() => (window.__gameTestLevelCount = 120))
+  await openShell(page, { testGame: true, today: '2026-01-01', stored: profile({ results, unlockedLevel: 47, firstVisit: '2026-01-01' }) })
+  await page.getByRole('button', { name: 'Levels' }).click()
   return page.getByRole('region', { name: 'Select a level' })
 }
 
 test.use({ locale: 'en-US' })
 
 test('the level select opens on the world of the next level with won, next and locked levels', async ({ page }) => {
-  const errors: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
   const screen = await openWithProgress(page)
   await expect(screen.getByRole('heading', { name: 'World 3' })).toBeVisible()
   await expect(screen.getByRole('listitem')).toHaveCount(20)
@@ -30,7 +24,6 @@ test('the level select opens on the world of the next level with won, next and l
   await expect(screen.getByLabel('Stars: 137')).toBeVisible()
   await expect(screen.getByRole('img', { name: 'Page: 3 / 6' })).toBeAttached()
   await expect(page.locator('.game-host')).toBeHidden()
-  expect(errors).toEqual([])
 })
 
 test('the pager moves between the six worlds and stops at both ends', async ({ page }) => {
@@ -56,7 +49,8 @@ test('a locked level does nothing and an open one starts the game', async ({ pag
   await expect(screen).toBeVisible()
   await screen.getByRole('button', { name: 'Level 45, stars: 3' }).click()
   await expect(screen).toBeHidden()
-  await expect(page.locator('.game-host canvas')).toBeVisible()
+  await expect.poll(() => testGameCalls(page)).toContain('startLevel 45')
+  await expect(page.locator('.game-host')).toBeVisible()
 })
 
 test('the keyboard moves through the tiles and the worlds', async ({ page }) => {
@@ -79,4 +73,16 @@ test('the keyboard moves through the tiles and the worlds', async ({ page }) => 
   await expect(level('Level 47')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(screen).toBeHidden()
+  await expect.poll(() => testGameCalls(page)).toContain('startLevel 47')
+})
+
+test('Back and Esc return to the title screen', async ({ page }) => {
+  const screen = await openWithProgress(page)
+  await screen.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('heading', { name: 'Portal Game Template' })).toBeVisible()
+  await page.getByRole('button', { name: 'Levels' }).click()
+  await expect(screen).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(screen).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
 })

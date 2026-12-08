@@ -4,6 +4,7 @@
 import type { Translate } from '../i18n/contract.ts'
 import type { LevelRecord } from '../save/contract.ts'
 import { icon } from './icons.ts'
+import { keyboardInUse } from './inputMode.ts'
 
 export interface Progress {
   readonly results: Readonly<Record<number, LevelRecord>>
@@ -46,10 +47,6 @@ export function createLevelSelect(options: LevelSelectOptions): LevelSelect {
   const worldCount = Math.ceil(levelCount / levelsPerWorld)
   let progress: Progress = { results: {}, unlockedLevel: 1 }
   let world = 1
-  // Focus moves to the next level only for keyboard players; a focus ring after a tap or on load reads as a fault.
-  let keyboardInput = false
-  document.addEventListener('keydown', () => (keyboardInput = true), { capture: true })
-  document.addEventListener('pointerdown', () => (keyboardInput = false), { capture: true })
 
   const element = document.createElement('section')
   element.className = 'screen level-select'
@@ -70,7 +67,7 @@ export function createLevelSelect(options: LevelSelectOptions): LevelSelect {
   title.className = 'sheet-title'
 
   const totalStars = document.createElement('p')
-  totalStars.className = 'total-stars'
+  totalStars.className = 'capsule total-stars'
   const totalStarsCount = document.createElement('span')
   totalStars.append(icon('star'), totalStarsCount)
 
@@ -207,7 +204,7 @@ export function createLevelSelect(options: LevelSelectOptions): LevelSelect {
       world = Math.ceil(upcoming / levelsPerWorld)
       render()
       element.hidden = false
-      if (keyboardInput) grid.querySelector<HTMLButtonElement>(`[data-level="${upcoming}"]`)?.focus()
+      if (keyboardInUse()) grid.querySelector<HTMLButtonElement>(`[data-level="${upcoming}"]`)?.focus()
     },
     hide() {
       element.hidden = true

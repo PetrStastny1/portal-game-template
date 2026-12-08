@@ -46,6 +46,7 @@
   --hit-target: 48px;
   --sheet-max-width: 696px;
   --sheet-max-width-wide: 880px;
+  --sheet-max-width-narrow: 420px;
   --tile-max: 120px;
 
   /* Motion */
@@ -71,6 +72,9 @@
   --star-empty: rgb(60 60 67 / 0.18);
   --star-on-accent: #ffd45c;
   --star-empty-on-accent: rgb(255 255 255 / 0.35);
+  /* Edge of an earned star on a light panel: 3.8:1 against white, so the star does not rely on its fill alone */
+  --star-outline: #b87300;
+  --coin: #b87300;
 
   --danger: #d70015;
 
@@ -78,6 +82,8 @@
   --material-sheet: rgb(255 255 255 / 0.8);
   --material-blur: saturate(180%) blur(24px);
   --backdrop-fallback: #e6ece9;
+  /* Dims the screen behind a window */
+  --scrim: rgb(0 0 0 / 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {

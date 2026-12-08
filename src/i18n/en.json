@@ -43,5 +43,10 @@
   "languageEn": "English",
   "languageCs": "Čeština",
   "on": "On",
-  "off": "Off"
+  "off": "Off",
+  "pause": "Pause",
+  "best": "Best: {best}",
+  "coinsEarned": "Coins earned: {coins}",
+  "day": "Day {day}",
+  "dailyRewardDouble": "Double it with an ad"
 }
