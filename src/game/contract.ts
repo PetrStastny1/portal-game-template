@@ -7,7 +7,7 @@
 import type { Effect } from '../audio/contract.ts'
 import type { HapticPattern } from '../haptics/contract.ts'
 import type { Language, Translate } from '../i18n/contract.ts'
-import type { GameDataCodec, Stars } from '../save/contract.ts'
+import type { GameDataCodec, LevelWin } from '../save/contract.ts'
 
 /** Size of the host element in CSS pixels and the device pixel ratio to render sharp at. */
 export interface Viewport {
@@ -17,9 +17,7 @@ export interface Viewport {
 }
 
 /** How a level ended, reported by the game once per attempt. */
-export type LevelOutcome =
-  | { kind: 'won'; level: number; stars: Stars; score: number }
-  | { kind: 'lost'; level: number }
+export type LevelOutcome = ({ kind: 'won' } & LevelWin) | ({ kind: 'lost' } & Pick<LevelWin, 'level'>)
 
 /** The game's own part of the saved profile. */
 export interface GameStorage<GameData> {
@@ -27,7 +25,10 @@ export interface GameStorage<GameData> {
   write(data: GameData): void
 }
 
-/** What the template gives the game. */
+/**
+ * What the template gives the game. Texts never inflect by number: write them so a bare number fits (`Coins: 20`),
+ * there are no plural forms.
+ */
 export interface GameServices<GameData> {
   readonly sound: { play(effect: Effect): void }
   readonly haptics: { pulse(pattern: HapticPattern): void }
@@ -45,6 +46,11 @@ export interface GameServices<GameData> {
   gameplayStart(): void
   /** The level no longer needs the player, e.g. it was won or lost. */
   gameplayStop(): void
+  /**
+   * Asks the template to pause, for example after the game lost pointer lock. The template opens its pause menu and
+   * calls `GameInstance.pause`; the request changes nothing when the game is already paused or no level runs.
+   */
+  requestPause(): void
   /** The template saves the result, shows the result window and reports it to the portal. */
   reportOutcome(outcome: LevelOutcome): void
 }
@@ -66,7 +72,8 @@ export interface GameInstance {
   destroy(): void
   /**
    * Optional, for preview videos: plays the solution of the current level by itself at a watchable pace and resolves
-   * when the level is won. The level must be started first.
+   * when the level is won. The level must be started first. The solution comes from the level data, which the level
+   * tools computed beforehand; the game never runs the solver.
    */
   playSolution?(): Promise<void>
 }
@@ -74,15 +81,37 @@ export interface GameInstance {
 export interface GameDefinition<GameData> {
   /** Number of levels the level select shows. */
   readonly levelCount: number
-  /** Which score of `LevelOutcome` is the best one: fewer moves (`lower`) or more points (`higher`). */
+  /**
+   * Which score of `LevelOutcome` is the best one: fewer moves (`lower`) or more points (`higher`). Defined only here;
+   * `src/main.ts` passes it on to the save layer (`SaveOptions.betterScore`).
+   */
   readonly betterScore: 'lower' | 'higher'
   readonly storage: GameDataCodec<GameData>
   /** `host` is empty, attached to the document and already has its size. */
   create(host: HTMLElement, services: GameServices<GameData>): GameInstance
 }
 
+/**
+ * Development builds only: lets the video tools (`media:*`, WP6), which run against the dev server, drive the game
+ * without clicking through the screens. `src/main.ts` sets it as `window.__gameTestControl`.
+ */
+export interface GameTestControl {
+  /**
+   * Opens level `level` (from 1) straight away: no title screen, daily reward or first-launch window. Resolves once
+   * the level can be played. Rejects with a `RangeError` for a level outside 1–`GameDefinition.levelCount`.
+   */
+  openLevel(level: number): Promise<void>
+  /**
+   * Runs `GameInstance.playSolution` on the open level and resolves when the playback ends. Rejects when the game has
+   * no `playSolution` or no level is open.
+   */
+  playSolution(): Promise<void>
+}
+
 declare global {
   interface Window {
+    /** Set by `src/main.ts` in development builds only, see `GameTestControl`. Production builds never define it. */
+    __gameTestControl?: GameTestControl
     /**
      * Development builds only: an e2e test sets this before the page loads to make the level select show this many
      * levels (for example 120) with the current game. Production builds never read it.

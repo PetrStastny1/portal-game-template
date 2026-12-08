@@ -1,5 +1,7 @@
 // Contract of player-facing text. Described in docs/plan/API.md, "Texty a jazyk". Owned by WP1.
 // en.json is the list of keys; cs.json has exactly the same keys. A game adds its own keys to both files.
+// There are no plural forms: texts are worded so a bare number fits in every language (`Coins: {coins}`, not
+// `{coins} coins`), because Czech would need three forms.
 
 import type { Language } from '../config.ts'
 import type en from './en.json'

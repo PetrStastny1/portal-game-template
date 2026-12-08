@@ -40,6 +40,7 @@ const services: GameServices<typeof gameData> = {
   },
   gameplayStart: () => undefined,
   gameplayStop: () => undefined,
+  requestPause: () => undefined,
   reportOutcome: () => undefined,
 }
 
@@ -48,3 +49,22 @@ const fit = () => instance.resize({ width: host.clientWidth, height: host.client
 fit()
 new ResizeObserver(fit).observe(host)
 await instance.startLevel(1)
+let currentLevel: number | undefined = 1
+
+if (import.meta.env.DEV) {
+  window.__gameTestControl = {
+    async openLevel(level) {
+      if (!Number.isInteger(level) || level < 1 || level > game.levelCount) {
+        throw new RangeError(`Level ${level} is outside 1–${game.levelCount}`)
+      }
+      currentLevel = undefined
+      await instance.startLevel(level)
+      currentLevel = level
+    },
+    async playSolution() {
+      if (!instance.playSolution) throw new Error('The game has no playSolution')
+      if (currentLevel === undefined) throw new Error('No level is open')
+      await instance.playSolution()
+    },
+  }
+}

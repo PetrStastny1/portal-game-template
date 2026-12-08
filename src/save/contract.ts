@@ -2,6 +2,7 @@
 // profil". Owned by WP1. The profile knows nothing about how the game draws itself.
 
 import type { Language } from '../config.ts'
+import type { GameDefinition } from '../game/contract.ts'
 import type { KeyValueStore } from '../platform/contract.ts'
 
 /** Raised whenever the stored shape changes; the save layer migrates older profiles step by step. */
@@ -39,7 +40,10 @@ export interface Profile<GameData> {
   settings: Settings
   /** Keyed by level number, counted from 1. */
   results: Record<number, LevelRecord>
-  /** The highest level the player may start. Starts at 1 and rises by winning the level below it. */
+  /**
+   * The highest level the player may start. Starts at 1, rises by winning the level below it and never exceeds
+   * `SaveOptions.levelCount`.
+   */
   unlockedLevel: number
   coins: number
   daily?: DailyClaim
@@ -85,7 +89,10 @@ export interface SaveService<GameData> {
   readonly fresh: boolean
 
   updateSettings(change: Partial<Settings>): void
-  /** Keeps the more stars and the better score (`SaveOptions.betterScore`), and unlocks the next level. */
+  /**
+   * Keeps the more stars and the better score (`SaveOptions.betterScore`), and unlocks the next level up to
+   * `SaveOptions.levelCount`.
+   */
   recordWin(win: LevelWin): void
   /** A negative amount spends; the caller checks `profile.coins` first, so the balance never goes below zero. */
   addCoins(amount: number): void
@@ -102,7 +109,13 @@ export interface SaveService<GameData> {
 export interface SaveOptions<GameData> {
   portalStore?: KeyValueStore
   codec: GameDataCodec<GameData>
-  betterScore: 'lower' | 'higher'
+  /** `game.betterScore`, passed on by `src/main.ts`. */
+  betterScore: GameDefinition<GameData>['betterScore']
+  /**
+   * The number of levels the level select shows (`game.levelCount`, or `__gameTestLevelCount` in development). A
+   * stored `unlockedLevel` above it is lowered to it when the profile is read.
+   */
+  levelCount: number
   /** Today's local date, recorded as `firstVisit` of a fresh profile. */
   today: LocalDate
 }

@@ -50,9 +50,10 @@ Typy: `src/save/contract.ts`. Implementace: WP2. Volá: `src/main.ts`, shell, he
 - Přenos: když je `portalStore` prázdný a v `localStorage` profil je, jednou ho zkopíruje. Přenos, který selže, se při dalším startu zopakuje; `localStorage` zůstává beze změny.
 - Verze: `profileVersion`. Starší profil projde migracemi po verzích. Profil novější verze se nečte ani nepřepíše (hráč dostane výchozí profil v paměti, `persistent: false`).
 - Poškozená data (neplatný JSON, špatné typy) nespadnou: neplatné části se nahradí výchozími hodnotami, platné zůstanou. `codec.parse` dostane uloženou část `game` a nikdy nevyhodí.
+- `SaveOptions` dodá `src/main.ts`: `betterScore` převezme z `game.betterScore` (definované jen v `GameDefinition`), `levelCount` je počet úrovní ve výběru (`game.levelCount`, v dev `__gameTestLevelCount`). Uložené `unlockedLevel` vyšší než `levelCount` se při čtení sníží na `levelCount`.
 - Výchozí profil: všechna nastavení zapnutá, `language` chybí, `results` prázdné, `unlockedLevel: 1`, `coins: 0`, `firstVisit` = `options.today`, `game` = `codec.initial()`. `fresh` je `true`, jen když profil nebyl nalezen v žádném úložišti.
 - Každá změna se hned zapíše. Když zápis selže, změna platí v paměti a `persistent` je `false`.
-- `recordWin`: hvězdy se drží nejvyšší, skóre nejlepší podle `betterScore`, `unlockedLevel` nejméně `level + 1`.
+- `recordWin`: hvězdy se drží nejvyšší, skóre nejlepší podle `betterScore`, `unlockedLevel` nejméně `level + 1`, ale nejvýš `levelCount`.
 - Denní odměna: `dailyRewardCoins` (7 dní). `dailyOffer(today)`: když byla poslední odměna včera, nabízí další den řady (po 7. dni zase 1.); když dnes nebo „v budoucnu“ (posunuté hodiny), `claimable: false`; jinak den 1. `claimDaily` připíše mince a vrátí je, podruhé týž den vrátí 0. Okno se neukáže v den `firstVisit` (shell).
 
 ## Texty a jazyk
@@ -63,6 +64,7 @@ Typy: `src/i18n/contract.ts`. Implementace: WP3. Volá: shell, herní služba `t
 - `src/i18n/index.ts` exportuje `chooseLanguage: ChooseLanguage` a `createI18n(language: Language): I18n`.
 - `chooseLanguage(saved, navigator.languages)`: uložená volba hráče, jinak první podporovaný jazyk prohlížeče (jen primární část, `cs-CZ` → `cs`), jinak `gameConfig.languages[0]`. Funkce sama na `navigator` nesahá.
 - `translate(key, values)` doplní `{name}` z `values`; neznámý zástupný symbol nechá beze změny.
+- Množná čísla se neřeší: texty se formulují bez skloňování podle čísla, tak aby holé číslo sedělo ve všech jazycích („Mince: 20“, `Coins: {coins}`), ne „20 mincí“.
 
 ## Zvuk
 
@@ -79,7 +81,7 @@ Typy: `src/audio/contract.ts`. Implementace: WP3. Volá: shell, herní služba `
 
 Typy: `src/haptics/contract.ts`. Implementace: WP3. Volá: shell (přepínač), herní služba `haptics`.
 
-`src/haptics/index.ts` exportuje `createHaptics(): Haptics`. `supported` = existuje `navigator.vibrate`; shell ukáže přepínač vibrací jen tehdy. `pulse` nic nedělá, když vibrace nejsou nebo jsou vypnuté.
+`src/haptics/index.ts` exportuje `createHaptics(): Haptics`. `supported` = existuje `navigator.vibrate` a zároveň jde o dotykové zařízení (`navigator.maxTouchPoints > 0`), jako v Parcel Pull: počítačové prohlížeče funkci mají, ale nevibrují. Shell ukáže přepínač vibrací jen tehdy. `pulse` nic nedělá, když vibrace nejsou nebo jsou vypnuté.
 
 ## Herní vrstva
 
@@ -92,11 +94,14 @@ Typy: `src/game/contract.ts`, chování a scénáře `docs/specs/game-contract/s
 - `startLevel(level)` se vyřídí, až je úroveň hratelná (smí nahrát assety). `restart` vrátí aktuální úroveň do začátku.
 - `pause` zastaví čas, animace i vstup (pauza, okno, reklama, skrytá karta); `resume` je obnoví. Opakované volání nic nemění.
 - Hra hlásí `services.gameplayStart()`, když úroveň čeká na hráče, a `gameplayStop()`, když skončila. Shell to spojí s vlastním stavem (viz Platforma).
+- Dobu úrovně měří shell, ne hra: sčítá čas, kdy je gameplay spuštěný podle `gameplayStart`/`gameplayStop`, a nepočítá pauzu, okna, reklamu ani skrytou kartu.
+- `services.requestPause()`: hra požádá shell o pauzu (např. ztratila pointer lock). Shell otevře pauzu a zavolá `pause`; když už je hra v pauze nebo neběží úroveň, nic se nestane.
+- Když `game.create` vyhodí nebo `startLevel` skončí odmítnutím, shell ukáže chybové okno s tlačítkem „Zkusit znovu“, které zopakuje neúspěšný krok (`create`, nebo `startLevel` téže úrovně).
 - Hra hlásí konec pokusu jednou přes `reportOutcome`: `won` (hvězdy 1–3 a skóre) nebo `lost`. Shell uloží výsledek (`recordWin`), ukáže okno výsledku a pošle události portálu. Další `startLevel` nebo `restart` začne nový pokus.
 - `services.storage` čte a zapisuje herní část profilu (`Profile.game`), kterou načte `GameDefinition.storage.parse`.
 - `services.text` překládá vždy do aktuálního jazyka; po změně jazyka shell zavolá `languageChanged`, pokud ho hra má.
 - `destroy` uvolní všechno, co hra vytvořila, včetně prvků v `host`.
-- `playSolution` (volitelné, pro videa WP6): po `startLevel` přehraje řešení úrovně sama, sledovatelným tempem, a vyřídí se po výhře.
+- `playSolution` (volitelné, pro videa WP6): po `startLevel` přehraje řešení úrovně sama, sledovatelným tempem, a vyřídí se po výhře. Řešení bere z dat úrovně (viz Nástroje úrovní), řešič za běhu nespouští.
 
 ## Nástroje úrovní
 
@@ -105,21 +110,33 @@ Typy: `tools/levels/contract.ts`. Implementace: WP5. Volá: skripty `levels:*`, 
 Všechno je čisté: bez DOM, bez hodin a bez `Math.random()`; náhoda přichází jako `Random` ze seedu.
 
 - Hra implementuje `LevelGame<Level, State, Move>`: `puzzle(level)` (`Puzzle<State, Move>` pro řešič), `elements(level)` (mechaniky úrovně), `fingerprint(level)` (shodný pro tutéž hádanku po zrcadlení, otočení, přebarvení), `candidate(random, elements)` a volitelně `difficulty(metrics)`.
-- Obecné nástroje v `tools/levels/` (WP5): řešič `solve(puzzle, options): SolveResult<Move>` projde celý dosažitelný graf až do `maxStates` a změří `DifficultyMetrics`; generátor (kandidáti → řešení → metriky → odstranění duplicit podle otisku) vrací `LevelDescription<Level>`; řazení podle obtížnosti s plynulou křivkou a s `ElementPlan` vrací `CampaignLevel<Level>[]`; ověření dodaných úrovní je test v `tools/levels/**/*.test.ts`, takže ho spouští `npm test`.
+- Obecné nástroje v `tools/levels/` (WP5): řešič `solve(puzzle, options): SolveResult<Move>` projde celý dosažitelný graf až do `maxStates` a změří `DifficultyMetrics`; generátor (kandidáti → řešení → metriky → odstranění duplicit podle otisku) vrací `LevelDescription<Level>`; řazení podle obtížnosti s plynulou křivkou a s `ElementPlan` vrací `CampaignLevel<Level>[]`; ověření dodaných úrovní (`levels:verify`) je test v `tools/levels/**/*.test.ts`, takže ho spouští i `npm test`.
 - Úroveň nad limitem stavů (`kind: 'limit'`) se vyřadí, nikdy se nehádá.
+- Řešení počítají jen nástroje `levels:*` a ukládají je do dat úrovní. Hra za běhu z `tools/` nic neimportuje (kromě typů), řešič ani generátor nespouští.
+
+Dodané úrovně: `src/<hra>/levels/levels.json` (ukázková hra `src/demo/levels/levels.json`), pole `DeliveredLevel<Level, Move>` v pořadí kampaně. Zapisují ho nástroje `levels:*`, hra ho importuje jako JSON. Položka: `number` (od 1), `level`, `solution` (nejkratší řešení, které přehrává `playSolution`), `elements`, `introduces` (jen u první úrovně s daným prvkem), `fingerprint`, `metrics`. `Level` i `Move` musí projít `JSON.stringify` beze změny.
+
+`levels:verify` pro každý soubor dodaných úrovní ověří:
+
+- počet položek je `game.levelCount` a `number` jde od 1 po jedné,
+- `solution` aplikované od `puzzle(level).start` přes `apply` vede jen po tazích z `moves` a končí ve stavu `isSolved`,
+- řešič úroveň znovu vyřeší v limitu stavů (`kind: 'solved'`) a naměří stejné `metrics`; `solution.length` je `metrics.solutionLength`,
+- `elements` a `fingerprint` odpovídají `elements(level)` a `fingerprint(level)`, otisky jsou v souboru jedinečné,
+- `introduces` je právě u první úrovně, která daný prvek používá.
 
 ## Start aplikace
 
-`src/main.ts` (kostra WP1, zapojení WP4) v pořadí: `createPlatform` → `loadingStart` → `createSave` (s `platform.store`) → `chooseLanguage` a `createI18n` → `createAudio` a `createHaptics` (přepínače z profilu, `watchPortalMute` → `setMuted('portal', …)`) → shell → `game.create`. Kostra z WP1 zatím jen vykreslí rám a spustí hru s nečinnými službami a herními daty v paměti.
+`src/main.ts` (kostra WP1, zapojení WP4) v pořadí: `createPlatform` → `loadingStart` → `createSave` (s `platform.store`) → `chooseLanguage` a `createI18n` → `createAudio` a `createHaptics` (přepínače z profilu, `watchPortalMute` → `setMuted('portal', …)`) → shell → `game.create`. Kostra z WP1 zatím jen vykreslí rám a spustí hru s nečinnými službami a herními daty v paměti; v dev buildu nastaví `window.__gameTestControl` nad zástupnou hrou.
 
 ## Testovací háčky
 
 Jen v dev buildu (`import.meta.env.DEV`), produkční build je nesmí obsahovat a `release:check` (WP6) to ověří:
 
-Všechny se nastavují přes `page.addInitScript` před načtením stránky.
+Test je nastavuje přes `page.addInitScript` před načtením stránky, kromě `__gameTestControl`, který nastavuje aplikace sama.
 
 - `window.__gameTestPlatform?: Platform` (`src/platform/contract.ts`) – řízená platforma pro e2e (reklamy, ztlumení, události). Čte `createPlatform` (WP2).
 - `window.__gameTestToday?: LocalDate` (`src/save/contract.ts`) – dnešní místní datum pro denní odměnu a `firstVisit`. Čte `src/main.ts` při určení `today` (WP4).
+- `window.__gameTestControl?: GameTestControl` (`src/game/contract.ts`) – řízení hry pro natáčení videí a snímků. Nastavuje `src/main.ts`: kostra WP1 nad zástupnou hrou, plné zapojení shell/main (WP4). Používají ho nástroje `media:*` (WP6), které běží nad dev serverem (`npm run dev`), protože produkční build háček nemá. `openLevel(level)` otevře úroveň rovnou, bez titulní obrazovky, denní odměny a okna prvního spuštění, a vyřídí se, až je hratelná; úroveň mimo 1–`game.levelCount` odmítne `RangeError`. `playSolution()` spustí `GameInstance.playSolution` a vyřídí se s koncem přehrávání; odmítne, když hra `playSolution` nemá nebo není otevřená úroveň.
 - `window.__gameTestLevelCount?: number` (`src/game/contract.ts`) – počet úrovní, který ukáže výběr úrovní místo `game.levelCount`, pro ověření se 120 úrovněmi. Čte shell (WP4).
 
 Další háček přidá balíček, který ho potřebuje, do této sekce přes manažera.

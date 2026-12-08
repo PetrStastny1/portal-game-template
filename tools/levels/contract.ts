@@ -81,3 +81,22 @@ export interface CampaignLevel<Level> {
   /** Set on the first level that uses this element; the game may teach it there. */
   introduces?: string
 }
+
+/**
+ * One entry of a game's delivered levels, `src/<game>/levels/levels.json` (an array of these in campaign order). The
+ * `levels:*` tools write it; the game imports the JSON and plays `solution` in `playSolution` without running the
+ * solver. `Level` and `Move` must survive `JSON.stringify` unchanged. `levels:verify` checks every entry, see
+ * docs/plan/API.md, "Nástroje úrovní".
+ */
+export interface DeliveredLevel<Level, Move> {
+  /** Position in the campaign, from 1, equal to the array index + 1. */
+  number: number
+  level: Level
+  /** A shortest solution from `puzzle(level).start`. */
+  solution: readonly Move[]
+  elements: readonly string[]
+  /** Set on the first level that uses this element, as in `CampaignLevel`. */
+  introduces?: string
+  fingerprint: string
+  metrics: DifficultyMetrics
+}

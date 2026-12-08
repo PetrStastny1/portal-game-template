@@ -3,7 +3,10 @@
 export type HapticPattern = 'tap' | 'success' | 'failure'
 
 export interface Haptics {
-  /** The device offers `navigator.vibrate`; the settings show the vibration switch only then. */
+  /**
+   * `navigator.vibrate` exists and the device has a touch screen (`navigator.maxTouchPoints > 0`): desktop browsers
+   * offer the function without a motor. The settings show the vibration switch only then.
+   */
   readonly supported: boolean
   /** The player's switch from the settings. */
   setEnabled(enabled: boolean): void
