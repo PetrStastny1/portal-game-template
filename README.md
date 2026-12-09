@@ -86,6 +86,7 @@ Known limit: WebGL in headless Chromium uses software rendering, which may be sl
 - `docs/plan/API.md`: the contracts between the template's parts and the test hooks.
 - `docs/release/CHECKLIST.md`: release steps; `crazygames-form.md` and `qa-answers.md`: text templates.
 - `docs/design/README.md`: visual rules of the shell.
+- `docs/design/STYLE.md`, `FEEL.md`, `variants/`, `approved/`, `assets/ASSETS.md`: the game's design bible, feel spec, appearance variants, the chosen variant and the image list with prompts. Filled in by the Design phase (agent kit, `visual-designer`) before any code that changes the look.
 - `docs/specs/<area>/`: behaviour specifications and task lists.
 - `docs/plan/INVENTORY.md`: what the template takes from Parcel Pull, Dockside Jam and Postcard Trail.
 - `docs/decisions/`: decisions, starting with the stack (`0001-stack.md`).
